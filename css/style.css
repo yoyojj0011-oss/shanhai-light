@@ -1,0 +1,644 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#f4f7e8;background:#10251a}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.hidden{display:none!important}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#p5layer{position:fixed;inset:0;pointer-events:none;opacity:.9}
+#p5layer canvas{display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(4,20,12,.45) 100%)}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;z-index:20;pointer-events:none}
+#hud button{pointer-events:auto}
+.hud-left,.hud-mid,.hud-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hud-mid{margin:0 auto}
+#quest,#compass,#scorePill,#seedPill,#comboPill{background:rgba(10,38,24,.72);border:1px solid rgba(255,209,102,.55);border-radius:999px;padding:8px 14px;font-weight:700;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#scorePill{color:#ffd166}#comboPill{color:#ffb703;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.icon-btn{min-height:48px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,209,102,.6);background:rgba(10,38,24,.78);color:#f4f7e8;font-weight:700}
+#staminaWrap{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
+#staminaBar{flex:1;height:14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);overflow:hidden}
+#staminaFill{height:100%;width:100%;background:linear-gradient(90deg,#57cc99,#c7f464);transition:width .25s}
+#staminaFill.low{background:linear-gradient(90deg,#ef476f,#ffd166)}
+#progressDots{flex-basis:100%;display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.5)}
+.dot.done{background:#ffd166;border-color:#fff3b0}
+.panel-screen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.menu-card{max-width:560px;width:100%;background:linear-gradient(160deg,rgba(13,52,34,.92),rgba(7,30,20,.94));border:1px solid rgba(255,209,102,.5);border-radius:24px;padding:26px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5);max-height:94vh;overflow:auto}
+.kicker{letter-spacing:.18em;font-size:12px;color:#c7f464;font-weight:700}
+h1{margin:8px 0 0;font-size:52px;letter-spacing:.08em;color:#fff3b0;text-shadow:0 4px 0 #2d6a4f,0 10px 24px rgba(0,0,0,.5)}
+h2{margin:2px 0 10px;font-size:26px;color:#95d5b2;letter-spacing:.3em}
+.story{line-height:1.75;color:#e9f5db}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.badges span{background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.45);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.primary,.secondary{display:block;width:100%;min-height:58px;margin:10px 0;border-radius:16px;font-weight:800;font-size:17px}
+.primary{background:linear-gradient(180deg,#ffd166,#f4a261);color:#3a2403;border:none;box-shadow:0 6px 0 #b5651d,0 12px 24px rgba(0,0,0,.35)}
+.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #b5651d}
+.secondary{background:rgba(255,255,255,.08);color:#f4f7e8;border:1px solid rgba(149,213,178,.6)}
+.menu-row{display:flex;gap:8px;flex-wrap:wrap}.menu-row button{flex:1;min-width:110px}
+.challenge{display:block;margin:10px 0;font-weight:700}
+.hint-text{color:#b7e4c7;font-size:14px;line-height:1.6}
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,16,9,.45);padding:12px}
+.modal-card{width:100%;max-width:620px;background:linear-gradient(165deg,rgba(15,58,38,.97),rgba(8,34,22,.98));border:1px solid rgba(255,209,102,.55);border-radius:22px;padding:20px;max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:slideUp .28s ease}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}}
+.modal-card h3{margin-top:0;color:#fff3b0}
+#infoBody{line-height:1.8;text-align:left}
+#quizNpc{font-weight:800;color:#ffd166;font-size:18px}
+#quizMeta{color:#95d5b2;font-size:13px;margin:4px 0}
+#quizQuestion{font-size:19px;line-height:1.65;font-weight:700}
+.option{display:block;width:100%;min-height:66px;margin:10px 0;text-align:left;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.09);color:#f4f7e8;border:2px solid rgba(149,213,178,.45);font-weight:700;line-height:1.5}
+.option.correct{background:rgba(87,204,153,.35);border-color:#57cc99}
+.option.wrong{background:rgba(239,71,111,.32);border-color:#ef476f}
+.option:disabled{opacity:.85}
+#quizFeedback{padding:12px;border-radius:14px;background:rgba(255,209,102,.13);line-height:1.7;margin:10px 0}
+.quiz-row{display:flex;gap:8px}.quiz-row button{flex:1}
+#chapterBanner{position:fixed;top:22%;left:0;right:0;text-align:center;z-index:25;pointer-events:none;animation:banner 2.6s ease forwards}
+#chapterKicker{letter-spacing:.4em;color:#c7f464;font-weight:800;text-shadow:0 2px 8px #000}
+#chapterTitle{font-size:46px;font-weight:900;color:#fff3b0;text-shadow:0 4px 0 #1b4332,0 12px 30px rgba(0,0,0,.6);letter-spacing:.12em}
+@keyframes banner{0%{opacity:0;transform:translateY(18px)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+#toast,#achievement{position:fixed;left:50%;transform:translateX(-50%);z-index:45;background:rgba(10,38,24,.92);border:1px solid #ffd166;color:#fff3b0;padding:12px 20px;border-radius:999px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.45);text-align:center;max-width:92vw}
+#toast{bottom:110px}#achievement{top:96px;background:linear-gradient(90deg,#7f4f24,#bc6c25)}
+#floatLayer{position:fixed;inset:0;pointer-events:none;z-index:26}
+.float-num{position:absolute;font-weight:900;font-size:26px;color:#ffd166;text-shadow:0 2px 6px #000;animation:floatUp 1.2s ease forwards}
+@keyframes floatUp{to{transform:translateY(-70px);opacity:0}}
+#approachRing{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:24;background:rgba(10,38,24,.85);border:1px solid #ffd166;border-radius:999px;padding:8px 16px;font-weight:800}
+#approachFill{height:6px;background:#ffd166;border-radius:999px;width:0;margin-bottom:4px}
+#controls{position:fixed;inset:0;z-index:18;pointer-events:none}
+#controls button{pointer-events:auto}
+#joystick{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);z-index:19;pointer-events:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(255,209,102,.9);transform:translate(-50%,-50%)}
+#sprintBtn{position:fixed;right:18px;bottom:118px;width:88px;height:88px;border-radius:50%;border:2px solid #ffd166;background:rgba(127,79,36,.85);color:#fff3b0;font-size:26px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#sprintBtn span{font-size:13px}#sprintBtn.cool{opacity:.45}
+#dpad{position:fixed;right:14px;bottom:14px;display:grid;grid-template-columns:56px 56px 56px;grid-template-rows:48px 48px;gap:4px}
+#dpad button{border-radius:14px;border:1px solid rgba(255,255,255,.5);background:rgba(10,38,24,.7);color:#fff;font-size:18px}
+#dpad [data-dir=up]{grid-column:2}#dpad [data-dir=left]{grid-column:1;grid-row:2}#dpad [data-dir=down]{grid-column:2;grid-row:2}#dpad [data-dir=right]{grid-column:3;grid-row:2}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stats div{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;font-weight:800}
+#reviewBox{text-align:left;line-height:1.7}
+input[type=text],input[type=email]{width:100%;min-height:52px;margin:8px 0;border-radius:14px;border:1px solid rgba(149,213,178,.6);background:rgba(0,0,0,.3);color:#fff;padding:0 14px}
+.action-btn.selected{background:rgba(255,209,102,.35);border-color:#ffd166}
+@media(max-width:640px){h1{font-size:40px}#chapterTitle{font-size:34px}.hud-mid{order:3;margin:0}#quest{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#questLog{flex-basis:100%;font-size:13px;font-weight:700;color:#e9f5db;text-shadow:0 1px 3px #000}
+#minimap{position:fixed;right:14px;top:118px;width:128px;height:34px;border:1px solid rgba(255,209,102,.6);border-radius:999px;background:rgba(10,38,24,.65);z-index:21;pointer-events:none}
+#miniPlayer,#miniNpc{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%)}
+#miniPlayer{background:#ffd166;box-shadow:0 0 10px #ffd166}#miniNpc{background:#57cc99;box-shadow:0 0 10px #57cc99}
+#dialogue{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(680px,94vw);z-index:42;background:linear-gradient(165deg,rgba(12,44,28,.97),rgba(6,26,16,.98));border:1px solid #ffd166;border-radius:20px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:slideUp .3s ease}
+#dlgName{font-weight:900;color:#ffd166;font-size:18px}#dlgText{line-height:1.8;font-size:17px}
+
+/* V21 高級真實風 UI */
+.menu-card,.modal-card,#dialogue{background:linear-gradient(165deg,rgba(10,34,22,.88),rgba(5,22,14,.92));backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,220,150,.55);box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+h1{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900}
+.primary{background:linear-gradient(180deg,#ffe29a,#e9b44c);box-shadow:0 6px 0 #9a6a1f,0 16px 30px rgba(0,0,0,.4)}
+.option{background:rgba(255,255,255,.07);backdrop-filter:blur(6px)}
+.option:hover{border-color:#ffd166;background:rgba(255,209,102,.14)}
+.codex-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.codex-grid figure{margin:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,209,102,.35);border-radius:16px;overflow:hidden}
+.codex-grid img,.codex-grid canvas.codex-art{width:100%;height:130px;object-fit:cover;display:block}
+.codex-grid figcaption{padding:10px 12px;font-size:14px;line-height:1.6}
+.teach-goal{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);border-radius:14px;padding:10px 14px;line-height:1.7;font-size:14px;text-align:left}
+
+/* V22 開場動畫+選角色 */
+.intro-card{text-align:center;overflow:hidden}
+#introArt{font-size:72px;margin:14px 0;animation:introFloat 2.4s ease-in-out infinite;text-shadow:0 10px 40px rgba(255,209,102,.7)}
+@keyframes introFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.06)}}
+#introText{min-height:96px;font-size:18px}
+#introDots{font-size:20px;letter-spacing:8px;color:#ffd166;margin:8px 0}
+.char-card{max-width:min(920px,96vw)}
+#charGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.char{border:2px solid rgba(255,209,102,.35);border-radius:18px;padding:14px 10px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:center}
+.char .avatar{font-size:52px;display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.char b{font-size:17px;color:#ffd166}.char small{display:block;line-height:1.55;margin-top:6px;opacity:.92}
+.char.sel{border-color:#ffd166;background:rgba(255,209,102,.2);box-shadow:0 0 0 3px rgba(255,209,102,.35),0 16px 34px rgba(0,0,0,.45);transform:translateY(-3px)}
+#keyPill{background:rgba(255,209,102,.22);border:1px solid #ffd166;border-radius:999px;padding:4px 10px;font-weight:900}
+
+/* ===== V23 手遊級高級 UI + 電影開場 ===== */
+:root{--gold:#e8c476;--gold2:#fff0c2;--glass:rgba(8,26,17,.62);--line:rgba(232,196,118,.45)}
+body{letter-spacing:.02em}
+.menu-card,.modal-card,#dialogue{background:linear-gradient(165deg,rgba(16,44,29,.78),rgba(5,20,13,.86));backdrop-filter:blur(18px) saturate(1.35);border:1px solid var(--line);border-radius:28px;box-shadow:0 34px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 60px rgba(232,196,118,.05)}
+h1{font-size:clamp(42px,9vw,64px);background:linear-gradient(180deg,#fff8dd,#e8c476 70%,#b98a3e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+h2{color:#cfe8d2;font-weight:600}
+.kicker{color:var(--gold);letter-spacing:.34em}
+.primary{background:linear-gradient(180deg,#f6dd9b,#d9a84e);color:#2c1c04;border:1px solid rgba(255,240,194,.9);border-radius:18px;box-shadow:0 8px 0 #8a5f1d,0 18px 36px rgba(0,0,0,.45),inset 0 1px 0 #fffbe8;transition:transform .12s,filter .12s}
+.primary:hover{filter:brightness(1.06)}
+.secondary{background:rgba(255,255,255,.07);backdrop-filter:blur(10px);border:1px solid rgba(207,232,210,.4);border-radius:18px;transition:background .15s,transform .12s}
+.secondary:hover{background:rgba(232,196,118,.16)}
+.badges span{background:rgba(8,26,17,.55);border:1px solid var(--line);color:#f2ead2;backdrop-filter:blur(8px)}
+#quest,#compass,#scorePill,#seedPill,#comboPill,#keyPill,.icon-btn{background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14);border-radius:999px}
+.icon-btn{transition:transform .12s,background .15s}.icon-btn:hover{background:rgba(232,196,118,.22)}
+#skillBtn{color:var(--gold2);font-weight:900}
+.option{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(207,232,210,.35);border-radius:18px;backdrop-filter:blur(8px);transition:transform .12s,border-color .15s,background .15s}
+.option:hover{transform:translateY(-2px);border-color:var(--gold)}
+.char{position:relative;overflow:hidden;background:linear-gradient(170deg,rgba(255,255,255,.13),rgba(8,26,17,.55));backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;padding:18px 12px;transition:transform .18s,box-shadow .18s}
+.char::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(232,196,118,.35),transparent 55%);pointer-events:none}
+.char:hover{transform:translateY(-5px)}
+.char .avatar{font-size:58px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
+.char.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,196,118,.7),0 22px 44px rgba(0,0,0,.55)}
+#sprintBtn{background:radial-gradient(circle at 35% 30%,rgba(246,221,155,.95),rgba(160,105,30,.92));color:#2c1c04;border:1px solid var(--gold2);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+#dpad button{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px}
+#minimap{background:var(--glass);backdrop-filter:blur(10px);border-color:var(--line)}
+/* 電影開場 */
+#intro{position:fixed;inset:0;z-index:60;overflow:hidden;background:#04120a}
+.cine-photo{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;object-position:center;background-size:cover;background-position:center;opacity:0;transition:opacity 1.1s ease;will-change:transform,opacity}
+.cine-photo.on{opacity:1;animation:cinePush 10.5s ease-out forwards}
+.cine-photo.pan{animation:cinePan 10.5s ease-out forwards}
+@keyframes cinePush{from{transform:scale(1.22) translateY(2%)}to{transform:scale(1.04) translateY(0)}}
+@keyframes cinePan{from{transform:scale(1.14) translateX(-2.5%)}to{transform:scale(1.05) translateX(1.5%)}}
+.cine-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 34%,rgba(2,10,6,.55) 78%,rgba(0,0,0,.85)),linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 55%,rgba(0,0,0,.78))}
+.cine-bar{position:absolute;left:0;right:0;height:7vh;background:#000;z-index:5;transition:transform 1s ease}
+.cine-bar.top{top:0}.cine-bar.bottom{bottom:0}
+#cineParticles{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.cine-particle{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff6c9,#e8c476 60%,transparent);box-shadow:0 0 14px #ffe9a8;animation:cineFloat linear infinite;opacity:0}
+@keyframes cineFloat{0%{transform:translateY(24px) translateX(0);opacity:0}18%{opacity:.95}82%{opacity:.8}100%{transform:translateY(-46vh) translateX(4vw);opacity:0}}
+#cineHero{position:absolute;left:50%;top:16%;z-index:4;transform:translate(-50%,-30vh) rotate(-24deg);opacity:0;pointer-events:none;text-align:center}
+#cineHero.fall{animation:cineFall 2.6s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes cineFall{0%{transform:translate(-50%,-32vh) rotate(-28deg) scale(.7);opacity:0}18%{opacity:1}72%{transform:translate(-50%,34vh) rotate(10deg) scale(1.12);opacity:1}86%{transform:translate(-50%,30vh) rotate(-4deg) scale(1.05)}100%{transform:translate(-50%,32vh) rotate(0) scale(1.08);opacity:1}}
+.hero-svg{width:clamp(96px,24vw,150px);height:auto;filter:drop-shadow(0 18px 28px rgba(0,0,0,.65))}
+.hero-glow{position:absolute;inset:-38%;background:radial-gradient(circle,rgba(255,233,168,.55),transparent 65%);border-radius:50%;animation:pulse 1.6s infinite}
+#cineGuardians{position:absolute;left:0;right:0;top:24%;z-index:4;display:flex;justify-content:center;gap:clamp(12px,4vw,44px);pointer-events:none}
+.cine-guardian{width:clamp(92px,24vw,168px);height:clamp(92px,24vw,168px);border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(232,196,118,.22),0 24px 50px rgba(0,0,0,.65),0 0 44px rgba(255,233,168,.45);opacity:0;transform:translateY(44px) scale(.8)}
+#cineGuardians.on .cine-guardian{animation:cineRise .9s cubic-bezier(.2,.9,.3,1.25) forwards}
+#cineGuardians.on .cine-guardian:nth-child(2){animation-delay:.28s}#cineGuardians.on .cine-guardian:nth-child(3){animation-delay:.56s}
+@keyframes cineRise{to{opacity:1;transform:translateY(0) scale(1)}}
+#cineKeys{position:absolute;left:0;right:0;top:30%;z-index:4;display:flex;justify-content:center;gap:clamp(4px,2vw,18px);pointer-events:none}
+.cine-key{display:inline-block;width:clamp(44px,11vw,84px);opacity:0;transform:translateY(52px) rotate(-18deg) scale(.6);filter:drop-shadow(0 0 18px rgba(255,209,102,.95))}
+#cineKeys.on .cine-key{animation:cineKey .8s cubic-bezier(.2,.9,.3,1.4) forwards}
+@keyframes cineKey{to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+.cine-copy{position:absolute;left:50%;bottom:15vh;transform:translateX(-50%);z-index:6;width:min(760px,92vw);text-align:center;pointer-events:none}
+.cine-kicker{letter-spacing:.5em;color:var(--gold);font-weight:800;font-size:13px;text-shadow:0 2px 10px #000}
+.cine-copy h1{margin:10px 0 8px;font-size:clamp(34px,8vw,58px)}
+.cine-copy p{margin:0;font-size:clamp(16px,4.4vw,21px);line-height:1.85;color:#f7f1dc;text-shadow:0 2px 14px #000,0 0 34px rgba(0,0,0,.8)}
+.cine-line{display:block;opacity:0;transform:translateY(16px);animation:cineLine .8s ease forwards}
+@keyframes cineLine{to{opacity:1;transform:none}}
+.cine-ui{position:absolute;left:50%;bottom:calc(7vh + 12px);transform:translateX(-50%);z-index:7;width:min(560px,92vw);text-align:center}
+#introDots{color:var(--gold);letter-spacing:10px;font-size:15px;margin-bottom:8px;text-shadow:0 2px 8px #000}
+.cine-progress{height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-bottom:12px}
+#cineProgressFill{height:100%;width:0;background:linear-gradient(90deg,#e8c476,#fff0c2);border-radius:99px}
+.cine-btns{display:flex;gap:10px;justify-content:center}
+.cine-skip,.cine-next{min-height:52px;padding:0 26px;border-radius:999px;font-weight:900;font-size:16px;backdrop-filter:blur(12px)}
+.cine-skip{background:rgba(0,0,0,.45);color:#f2ead2;border:1px solid rgba(255,255,255,.45)}
+.cine-next{background:linear-gradient(180deg,#f6dd9b,#d9a84e);color:#2c1c04;border:1px solid var(--gold2);box-shadow:0 12px 28px rgba(0,0,0,.5)}
+@media(max-width:640px){.cine-copy{bottom:19vh}.menu-card{border-radius:24px;padding:22px 18px}}
+
+/* V24 手遊立繪選角卡 */
+#charGrid{grid-template-columns:repeat(auto-fit,minmax(158px,1fr))}
+.char{padding:0 0 14px;text-align:center}
+.char .hero-art{width:100%;height:250px;object-fit:cover;object-position:center 18%;display:block;border-radius:21px 21px 0 0}
+.char .rarity{display:block;color:#ffd166;letter-spacing:3px;font-size:13px;margin:9px 0 3px;text-shadow:0 0 12px rgba(255,209,102,.8)}
+.char b,.char small{padding:0 10px}
+.char .role{color:#ffe9a8;font-weight:800}
+.char.sel{transform:translateY(-6px) scale(1.02)}
+@media(max-width:640px){#charGrid{grid-template-columns:repeat(2,1fr)}.char .hero-art{height:190px}.char:last-child{grid-column:span 2}.char:last-child .hero-art{object-position:center 12%}}
+
+.cine-key svg{width:100%;height:auto;display:block}
+.char canvas.hero-art{background:linear-gradient(180deg,#1b4332,#081c15)}
+
+/* V27 女巫師氛圍：月光紫霧、女巫師剪影、襯線神秘標題 */
+.cine-shade{background:radial-gradient(ellipse at 50% 38%,rgba(88,60,160,.18),rgba(10,4,28,.62) 76%,rgba(2,0,10,.9)),linear-gradient(180deg,rgba(20,8,44,.42),transparent 32%,transparent 52%,rgba(8,2,20,.86))}
+.cine-particle{background:radial-gradient(circle,#fff6d8,#c9a7eb 58%,transparent);box-shadow:0 0 16px #c9a7eb}
+.cine-copy h1{font-family:"Noto Serif TC","Songti TC",serif;letter-spacing:.14em;color:#f3e9ff;text-shadow:0 0 26px rgba(160,110,255,.75),0 4px 18px #000}
+.cine-kicker{color:#d8bfff}
+.cine-copy p{font-family:"Noto Serif TC","Songti TC",serif}
+#cineMist{position:absolute;left:-20%;right:-20%;bottom:6vh;height:34vh;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 30% 60%,rgba(200,170,255,.20),transparent 55%),radial-gradient(ellipse at 72% 45%,rgba(160,130,230,.16),transparent 55%);filter:blur(18px);animation:witchMist 9s ease-in-out infinite alternate}
+@keyframes witchMist{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+#cineWitch{position:absolute;right:4vw;top:13vh;width:clamp(120px,26vw,210px);z-index:4;pointer-events:none;opacity:0;transform:translateY(26px);filter:drop-shadow(0 0 26px rgba(160,110,255,.65))}
+#cineWitch svg{width:100%;height:auto;display:block}
+#cineWitch.on{animation:witchIn 1.6s ease forwards,witchFloat 5.2s ease-in-out 1.6s infinite}
+@keyframes witchIn{to{opacity:.96;transform:translateY(0)}}
+@keyframes witchFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@media(max-width:640px){#cineWitch{right:1vw;top:11vh;width:118px;opacity:0}}
+
+/* V28 沉浸闖林：推鏡進森林、枝葉前景掠過、UI極簡淡出 */
+.cine-photo.on{animation:cinePushDeep 11s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes cinePushDeep{from{transform:scale(1.42) translateY(3%)}to{transform:scale(1.05) translateY(0)}}
+.cine-photo.pan{animation:cinePanDeep 11s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes cinePanDeep{from{transform:scale(1.30) translateX(-4%)}to{transform:scale(1.08) translateX(2%)}}
+#cineBranches{position:absolute;inset:-4% -6%;z-index:4;pointer-events:none;animation:branchSweep 11s ease-out forwards}
+#cineBranches svg{width:100%;height:100%;display:block}
+@keyframes branchSweep{from{transform:scale(1.35) translateY(-2%);opacity:1}to{transform:scale(1.02) translateY(0);opacity:.88}}
+#hud{opacity:.88;transition:opacity .6s ease}
+#hud:hover,#hud:active{opacity:1}
+#questLog{opacity:.72;font-size:12px}
+#compass{opacity:.85}
+
+/* V31 操作提示條 */
+#controlHint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:22;pointer-events:none;background:rgba(8,26,17,.68);backdrop-filter:blur(12px) saturate(1.3);border:1px solid rgba(232,196,118,.5);border-radius:999px;padding:8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);white-space:nowrap;font-weight:700;color:#f2ead2}
+#hintKeyboard{display:flex;align-items:center;gap:5px}
+.keycap{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 7px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,240,194,.65);border-bottom-width:3px;font-size:14px;font-weight:900;color:#fff8dd;transition:background .08s,transform .08s,color .08s}
+.keycap.wide{min-width:74px}.keycap.wide2{min-width:44px}
+.keycap.on{background:linear-gradient(180deg,#ffe29a,#d9a84e);color:#2c1c04;transform:translateY(2px);border-bottom-width:1px}
+.hint-label{font-size:13px;margin:0 8px 0 2px;color:#cfe8d2}
+.hint-sep{opacity:.6;margin:0 2px}
+#hintTouch{font-size:14px}
+@media(max-width:760px){#controlHint{bottom:112px;padding:7px 13px;max-width:94vw;white-space:normal;text-align:center}}
+
+/* V32 高級手遊操作：大拇指區、推到底衝刺、按壓回饋、安全區 */
+#scene,#controls,#controls button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#joystick{width:128px;height:128px;border:2px solid rgba(255,240,194,.65);background:radial-gradient(circle,rgba(255,255,255,.05) 42%,rgba(255,209,102,.14) 72%,rgba(255,255,255,.16));box-shadow:0 0 0 1px rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.4),inset 0 0 34px rgba(255,209,102,.18);backdrop-filter:blur(3px);transition:border-color .12s,box-shadow .12s}
+#joystick::after{content:"推到底衝刺";position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;color:rgba(255,240,194,.85);text-shadow:0 1px 4px #000}
+#joystick.edge{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.45),0 0 42px rgba(255,209,102,.75),inset 0 0 40px rgba(255,209,102,.4)}
+#joyKnob{width:58px;height:58px;background:radial-gradient(circle at 35% 30%,#fff8dd,#e8c476 62%,#b98a3e);border:1px solid #fff0c2;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 1px 0 #fff}
+#sprintBtn{width:96px;height:96px;right:calc(16px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));transition:transform .08s,filter .12s,box-shadow .12s}
+#sprintBtn.pressed,#sprintBtn.active{transform:scale(.92);filter:brightness(1.18);box-shadow:0 0 0 4px rgba(255,209,102,.5),0 0 44px rgba(255,209,102,.85)}
+#dpad button{transition:transform .08s,background .1s}
+#dpad button.pressed{transform:scale(.92);background:rgba(255,209,102,.75);color:#2c1c04}
+body.touch-mode #dpad{display:none} /* 觸控只留搖桿＋衝刺，畫面更乾淨、拇指不打架 */
+body.touch-mode #sprintBtn{bottom:calc(104px + env(safe-area-inset-bottom))}
+body.touch-mode #controlHint{bottom:calc(14px + env(safe-area-inset-bottom))}
+.icon-btn:active,.primary:active,.secondary:active,.option:active{transform:scale(.97)}
+@media(max-width:760px){body.touch-mode #controlHint{bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+/* V35 模擬評審優化：禁用狀態看得出來、手機 HUD 精簡、效能與開場按鈕防溢出 */
+button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.35)}
+.primary:disabled{transform:none;box-shadow:0 4px 0 #8a5f1d}
+#quest,#compass,#scorePill,#seedPill,#comboPill,#keyPill,.icon-btn{backdrop-filter:none;background:rgba(8,30,19,.84)}
+.cine-btns{flex-wrap:wrap}
+.quiz-row{flex-wrap:wrap}.quiz-row button{min-width:150px}
+@media(max-width:640px){
+  #hud{padding:8px;gap:6px}
+  #compass,#questLog{display:none}
+  #quest,#scorePill,#seedPill,#keyPill,#comboPill{font-size:12px;padding:6px 10px}
+  .icon-btn{min-height:42px;padding:6px 11px;font-size:13px}
+  #staminaWrap{font-size:12px}#staminaBar{height:10px}
+  .dot{width:10px;height:10px}
+  #minimap{top:auto;bottom:calc(214px + env(safe-area-inset-bottom));width:104px;height:28px}
+  .cine-skip,.cine-next{min-height:48px;padding:0 16px;font-size:14px}
+  .quiz-row button{min-width:calc(50% - 4px)}
+  #quizQuestion{font-size:17px}
+}
+
+/* ===== V36 多尺寸排版（手機390/360、平板768/1024、筆電1366/1920、橫式844 實測修復） ===== */
+.panel-screen{padding:12px}
+.menu-card{max-height:calc(100dvh - 24px)}
+.modal-card{max-height:calc(100dvh - 24px)}
+/* HUD 重新排：第一列任務/分數/按鈕，第二列體力+進度點，任務日誌只在寬螢幕 */
+#hud{gap:6px}
+.hud-left{order:1}.hud-mid{order:2;margin:0}.hud-right{order:3;margin-left:auto}
+#staminaWrap{order:4;flex:1 1 240px}
+#progressDots{order:5;flex:0 0 auto;align-items:center}
+#questLog{order:6}
+#minimap{top:132px}
+@media(max-width:1100px){#questLog,#compass{display:none}#minimap{top:118px}}
+/* toast 不再擋答題選項/衝刺鈕：移到 HUD 下方 */
+#toast{bottom:auto;top:142px;max-width:min(92vw,560px)}
+#achievement{top:196px}
+@media(max-width:1100px){#toast{top:128px}#achievement{top:182px}}
+/* 對話框避開操作提示與衝刺鈕 */
+#dialogue{bottom:92px}
+@media(max-width:900px){#dialogue{left:12px;transform:none;width:min(560px,calc(100vw - 136px));bottom:126px;padding:14px 16px}#dlgText{font-size:15px;line-height:1.65}}
+/* 開場文字避開按鈕列 */
+.cine-copy{bottom:calc(7vh + 132px)}
+/* 答題真實化：守護者真實照片頭像＋情境列 */
+.quiz-head{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+#quizArt{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:3px solid var(--gold);box-shadow:0 0 0 5px rgba(232,196,118,.20),0 14px 30px rgba(0,0,0,.55),0 0 34px rgba(255,233,168,.35);background:linear-gradient(180deg,#1b4332,#081c15)}
+#quizScene{color:#cfe8d2;font-size:13px;font-weight:700;margin-top:2px}
+.quiz-head-text{min-width:0}
+/* 結局精簡：統計一列、輸入並排（寬螢幕） */
+#ending h1{font-size:clamp(30px,6vw,46px)}
+.stats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}
+.stats div{padding:9px 6px;font-size:14px}
+#ending .menu-row button{min-width:104px;min-height:52px}
+.cert-hint{margin:2px 0 0;font-size:12.5px}
+@media(min-width:641px){#ending input[type=text],#ending input[type=email]{width:calc(50% - 5px);display:inline-block;vertical-align:top}#certName{margin-right:6px}}
+/* 選角：各尺寸一屏看完（或只捲一點） */
+.char .hero-art{height:212px}
+@media(min-width:1101px){#charGrid{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:641px) and (max-width:1100px){
+  .char-card{max-width:min(860px,96vw)}
+  #charGrid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .char .hero-art{height:158px}
+  .char b{font-size:15px}.char small{font-size:12.5px;line-height:1.5}
+  .char-card .story{font-size:14px;margin:6px 0}
+  .char-card h1{font-size:38px}
+}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape){
+  #charGrid{grid-template-columns:repeat(5,1fr)}
+  .char .hero-art{height:150px}
+}
+/* 手機精簡：主選單/選角/結局盡量一屏 */
+@media(max-width:640px){
+  .panel-screen{padding:8px}
+  .menu-card{padding:16px 14px;border-radius:22px;max-height:calc(100dvh - 16px)}
+  .kicker{font-size:11px;letter-spacing:.22em}
+  h1{font-size:36px}h2{font-size:19px;margin-bottom:6px}
+  .story{font-size:14px;line-height:1.6;margin:8px 0}
+  .teach-goal{font-size:12.5px;padding:8px 10px;line-height:1.55}
+  .badges{gap:6px;margin:9px 0}.badges span{font-size:11.5px;padding:4px 9px}
+  .primary,.secondary{min-height:50px;margin:7px 0;font-size:15.5px}
+  .menu-row button{min-width:calc(50% - 4px)}
+  .challenge{margin:7px 0;font-size:13.5px}
+  .hint-text{font-size:12.5px}
+  /* HUD 手機：任務+按鈕一列、分數一列、體力一列 */
+  #hud{padding:8px;gap:5px}
+  #quest{font-size:12px;padding:6px 10px}
+  .hud-right{gap:5px}
+  .icon-btn{min-height:40px;padding:5px 10px;font-size:12.5px}
+  .hud-mid{gap:5px;order:4;flex-basis:100%}
+  #scorePill,#seedPill,#keyPill,#comboPill{font-size:12px;padding:5px 9px}
+  #skillBtn{font-size:12.5px}
+  #staminaWrap{order:5;flex:1 1 auto;font-size:11.5px}
+  #progressDots{order:6}
+  #minimap{bottom:calc(216px + env(safe-area-inset-bottom));top:auto}
+  #toast{top:132px;font-size:13.5px;padding:9px 14px}
+  #achievement{top:182px}
+  #chapterBanner{top:27%}
+  /* 選角手機：立繪縮小、文字精簡，5 張盡量一屏 */
+  .char-card h1{font-size:30px}
+  .char-card .story{font-size:13px}
+  #charGrid{gap:9px;margin:10px 0}
+  .char{padding-bottom:9px;border-radius:18px}
+  .char .hero-art{height:112px;border-radius:17px 17px 0 0}
+  .char:last-child .hero-art{height:74px}
+  .char .rarity{font-size:11px;margin:6px 0 1px}
+  .char b{font-size:14.5px}
+  .char small{font-size:11.5px;line-height:1.45;margin-top:3px;padding:0 7px}
+  /* 答題手機 */
+  .modal{padding:8px}
+  .modal-card{padding:15px;border-radius:20px}
+  #quizArt{width:62px;height:62px;border-width:2px}
+  #quizNpc{font-size:16px}#quizScene{font-size:12px}
+  #quizQuestion{font-size:16.5px;line-height:1.55}
+  .option{min-height:54px;margin:8px 0;padding:10px 13px;font-size:15px}
+  .quiz-row button{min-height:50px;font-size:14px}
+  /* 結局手機 */
+  #ending .stats{grid-template-columns:repeat(3,1fr)}
+  #ending input[type=text],#ending input[type=email]{min-height:46px;margin:5px 0}
+  #ending .menu-row button{min-width:calc(50% - 4px);min-height:50px;font-size:14px}
+  #actionRow button{min-width:calc(33.3% - 6px);font-size:13px;padding:0 4px}
+  .codex-grid{gap:9px}.codex-grid img,.codex-grid canvas.codex-art{height:104px}
+  .codex-grid figcaption{font-size:12.5px;padding:8px}
+  .cine-copy{bottom:calc(7vh + 122px)}
+  .cine-copy p{font-size:15.5px;line-height:1.7}
+}
+/* 矮螢幕（橫式手機/小筆電）：開場與卡片再精簡 */
+@media(max-height:500px){
+  .cine-bar{height:5vh}
+  #cineGuardians{top:11%}
+  .cine-guardian{width:74px;height:74px}
+  #cineKeys{top:14%}
+  .cine-key{width:42px}
+  #cineWitch{width:92px;top:8vh}
+  .cine-copy{bottom:calc(5vh + 104px)}
+  .cine-copy h1{font-size:27px;margin:5px 0 4px}
+  .cine-copy p{font-size:14px;line-height:1.6}
+  .cine-ui{bottom:calc(5vh + 8px)}
+  .cine-skip,.cine-next{min-height:44px;padding:0 16px;font-size:14px}
+  #chapterBanner{top:30%}#chapterTitle{font-size:30px}
+  .menu-card{padding:14px 18px}
+  h1{font-size:32px}h2{font-size:17px}
+  .story{font-size:13.5px;line-height:1.55;margin:6px 0}
+  .badges{display:none}
+  .teach-goal{font-size:12px;padding:7px 10px}
+  .primary,.secondary{min-height:46px;margin:6px 0}
+  .char .hero-art{height:104px}
+  .char small{font-size:11.5px;line-height:1.45}
+  .char-card .story{display:none}
+  #quizArt{width:54px;height:54px}
+  .option{min-height:46px;margin:6px 0}
+  #quizQuestion{font-size:15.5px}
+  #hud{padding:6px 8px}
+  #questLog{display:none}
+  #toast{top:104px}
+}
+
+/* V36b 實測第二輪 */
+.menu-card{max-height:100%}
+.modal-card{max-height:100%}
+#toast,#achievement{z-index:28} /* 面板/彈窗之上不再擋字，遊戲中仍看得到 */
+#ending .menu-card{display:flex;flex-wrap:wrap;column-gap:8px}
+#ending .menu-card>*{flex:1 1 100%}
+#ending input[type=text],#ending input[type=email]{flex:1 1 42%;width:auto;margin:6px 0}
+#againBtn,#endingHomeBtn{flex:1 1 42%}
+#ending .story{font-size:14.5px;line-height:1.6;margin:6px 0}
+#reviewBox{font-size:13.5px;line-height:1.6}
+#reviewBox p{margin:6px 0}
+@media(max-width:640px){
+  #quest{max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud-right{flex-wrap:nowrap;gap:4px}
+  .hud-right .icon-btn{padding:5px 8px;font-size:12px}
+  .char-card .story{display:none}
+  .char .hero-art{height:94px}
+  .char:last-child .hero-art{height:62px}
+  .char small{font-size:11px}
+  #ending h1{font-size:29px}
+  #ending .story{font-size:13.5px}
+  #ending .primary,#ending .secondary{min-height:47px}
+  #actionRow button{min-height:47px}
+}
+@media(max-height:800px) and (max-width:640px){
+  .cine-copy{bottom:calc(7vh + 152px)}
+  .cine-copy p{font-size:14.5px}
+}
+@media(min-width:700px) and (orientation:landscape) and (max-width:1100px){
+  #charGrid{grid-template-columns:repeat(5,1fr)}
+  .char .hero-art{height:132px}
+  .char b{font-size:14px}.char small{font-size:11.5px;line-height:1.45}
+}
+
+/* V36c 女巫師/角色/鑰匙統一高級手遊畫風（AI生成同風格立繪） */
+#cineWitch{width:clamp(132px,27vw,228px)}
+#witchArt{width:100%;height:auto;aspect-ratio:1;border-radius:50%;display:block;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(232,196,118,.20),0 24px 54px rgba(0,0,0,.65),0 0 52px rgba(170,120,255,.55);background:linear-gradient(180deg,#2a1a4d,#120a24)}
+.cine-key{width:clamp(52px,12vw,96px);height:auto;aspect-ratio:1}
+@media(max-height:500px){#cineWitch{width:104px}.cine-key{width:48px}}
+@media(max-width:640px){#cineWitch{width:126px;right:2vw}}
+
+/* V36d 結局一屏收尾 */
+#ending .menu-card{padding:20px 22px}
+#ending input[type=text],#ending input[type=email],#againBtn,#endingHomeBtn{flex:0 0 calc(50% - 4px);width:calc(50% - 4px)}
+#ending .primary,#ending .secondary{min-height:50px;margin:6px 0}
+#ending input[type=text],#ending input[type=email]{min-height:48px}
+@media(max-width:640px){
+  #ending .menu-card{padding:14px}
+  #ending .stats div{padding:6px 3px;font-size:12.5px}
+  #ending .hint-text{margin:4px 0}
+  .cert-hint{font-size:11.5px;line-height:1.45}
+}
+@media(max-height:500px){
+  #ending input[type=text],#ending input[type=email],#againBtn,#endingHomeBtn{flex:0 0 calc(50% - 4px)}
+  .char-card h1{font-size:26px}
+  .char .hero-art{height:88px}
+}
+
+/* V36e 收尾：彈窗置中不溢出、小手機再精簡 */
+.modal{align-items:center}
+@media(max-width:640px) and (max-height:800px){
+  .char .hero-art{height:76px}
+  .char:last-child .hero-art{height:52px}
+  .char b{font-size:13.5px}
+  #ending .stats{grid-template-columns:repeat(5,1fr);gap:5px}
+  #ending .stats div{font-size:11px;padding:5px 2px}
+  #reviewBox{font-size:12.5px}
+}
+#cineKeys{padding:0 12px;box-sizing:border-box}
+.cine-key{flex:0 1 auto;min-width:0;width:min(96px,calc((100vw - 60px)/7))}
+
+/* V37 教學手遊：等級/任務/互動/小遊戲 */
+#levelPill{display:flex;align-items:center;gap:7px;background:rgba(10,38,24,.72);border:1px solid rgba(255,209,102,.55);border-radius:999px;padding:8px 13px;font-weight:800;color:#ffe9a8}
+#xpBar{width:54px;height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;display:inline-block}
+#xpFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#57cc99,#ffd166);transition:width .35s}
+#sideQuest{flex-basis:100%;order:7;font-size:12px;font-weight:700;color:#cdeac0;text-shadow:0 1px 3px #000;opacity:.92}
+#interactBtn{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(232px + env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;border:2px solid #ffe9a8;background:radial-gradient(circle at 35% 28%,rgba(149,213,178,.98),rgba(27,94,62,.96));color:#fff;font-size:19px;font-weight:900;z-index:24;box-shadow:0 0 0 4px rgba(255,209,102,.28),0 0 38px rgba(87,204,153,.65);animation:interactPulse 1.15s infinite}
+@keyframes interactPulse{50%{transform:scale(1.07)}}
+#interactKicker{color:#95d5b2;font-weight:800;letter-spacing:.14em;font-size:13px}
+#interactText{line-height:1.75;font-size:16px}
+#interactFeedback{margin:14px 0;padding:14px;border-radius:16px;background:rgba(87,204,153,.18);border:1px solid rgba(87,204,153,.55);line-height:1.7}
+.mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.mini-card{min-height:58px;border-radius:16px;border:1.5px solid rgba(207,232,210,.45);background:rgba(255,255,255,.08);color:#f4f7e8;font-weight:800;padding:10px;line-height:1.45}
+.mini-card.sel{border-color:#ffd166;background:rgba(255,209,102,.2)}
+.mini-card.done{border-color:#57cc99;background:rgba(87,204,153,.28);opacity:.75}
+.mini-card.wrong{border-color:#ef476f;background:rgba(239,71,111,.25)}
+.sort-item{font-size:19px;text-align:center;padding:14px;border:1px dashed rgba(255,209,102,.7);border-radius:16px;margin:12px 0;color:#ffe9a8;font-weight:900}
+.timing-track{position:relative;height:34px;border-radius:99px;background:rgba(255,255,255,.12);margin:20px 0;overflow:hidden}
+.timing-zone{position:absolute;top:0;bottom:0;left:42%;width:16%;background:rgba(87,204,153,.75)}
+.timing-dot{position:absolute;top:4px;width:26px;height:26px;border-radius:50%;background:#ffd166;box-shadow:0 0 18px #ffd166}
+.quest-list{text-align:left;line-height:1.9}.quest-list b{color:#ffe9a8}
+@media(max-width:640px){#levelPill{padding:6px 9px;font-size:13px}#xpBar{width:36px}#sideQuest{display:none}#interactBtn{width:78px;height:78px;bottom:calc(300px + env(safe-area-inset-bottom))}}
+
+/* V37 手機 HUD/互動鈕修正 */
+#interactBtn{right:calc(122px + env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom))}
+@media(max-width:640px){
+ #hud{gap:5px;padding:7px 8px}.icon-btn{min-height:40px;padding:6px 10px;font-size:13px}
+ #quest{max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #scorePill,#seedPill,#keyPill,#levelPill{padding:6px 9px;font-size:13px}
+ #interactBtn{right:calc(112px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));width:72px;height:72px;font-size:17px}
+}
+
+/* ===== V38 手機橫式最佳化（橫式推薦、直式保留） =====
+   評估：大地圖左右探索，橫式視野約直式 2.2 倍寬，看得到前方守護者/光柱/探索點；
+   左手搖桿、右手衝刺+互動拇指分開，HUD 佔高比例低。直式優點是答題閱讀與單手，
+   所以不強制轉向：直式只在主選單/選角出現可關閉的建議提示，答題在橫式改雙欄補閱讀。 */
+#rotateHint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:35;width:min(94vw,460px);display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(165deg,rgba(16,44,29,.94),rgba(5,20,13,.96));border:1px solid rgba(232,196,118,.65);box-shadow:0 18px 44px rgba(0,0,0,.55);backdrop-filter:blur(12px)}
+.rotate-phone{flex:0 0 auto;width:22px;height:38px;border:2.5px solid #e8c476;border-radius:6px;position:relative;animation:rotatePhone 1.8s ease-in-out infinite}
+.rotate-phone::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;border-radius:50%;background:#e8c476;transform:translateX(-50%)}
+@keyframes rotatePhone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.rotate-phone{animation:none;transform:rotate(90deg)}}
+.rotate-copy{flex:1;min-width:0}.rotate-copy b{display:block;color:#fff0c2;font-size:15.5px}
+.rotate-copy small{display:block;color:#cdeac0;font-size:12.5px;line-height:1.5;margin-top:2px}
+#rotateDismiss{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(149,213,178,.7);background:rgba(255,255,255,.08);color:#f4f7e8;font-weight:800}
+body.landscape #rotateHint{display:none!important}
+/* 安全區（瀏海/Home 條）：橫式左右也要避 */
+#hud{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+.panel-screen{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+
+@media(orientation:landscape) and (max-height:560px){
+  /* HUD 一條精簡：不擋探索視野 */
+  #hud{padding-top:calc(6px + env(safe-area-inset-top));gap:5px}
+  #quest{max-width:24vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:6px 10px}
+  #compass,#questLog,#sideQuest{display:none!important}
+  #scorePill,#seedPill,#keyPill,#levelPill{padding:6px 10px;font-size:13px}
+  #xpBar{width:34px}
+  .icon-btn{min-height:40px;padding:6px 11px;font-size:13px}
+  #staminaWrap{flex-basis:220px;order:9;font-size:12px}
+  #progressDots{flex-basis:auto;order:10;align-items:center}
+  #minimap{top:calc(58px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:150px;height:30px}
+  #toast{top:calc(96px + env(safe-area-inset-top));bottom:auto;max-width:70vw}
+  #achievement{top:calc(58px + env(safe-area-inset-top))}
+  #chapterBanner{top:26%}#chapterTitle{font-size:34px}
+  /* 面板：寬而矮，一屏看完 */
+  .panel-screen{padding-top:8px;padding-bottom:8px}
+  .menu-card{max-width:min(880px,96vw);max-height:96vh;max-height:96dvh;padding:14px 22px;border-radius:22px}
+  .menu-card h1{font-size:36px}.menu-card h2{font-size:18px;margin-bottom:4px}
+  .story{font-size:13.5px;line-height:1.55;margin:6px 0}
+  .teach-goal{font-size:12.5px;padding:7px 11px;line-height:1.55}
+  .badges{display:none}
+  .primary,.secondary{min-height:46px;margin:6px 0;font-size:15.5px}
+  .challenge{margin:5px 0;font-size:13.5px}
+  .hint-text{font-size:12.5px;margin:5px 0}
+  /* 選角五欄一屏 */
+  .char-card{max-width:min(980px,97vw)}
+  .char-card h1{font-size:27px}.char-card .story{display:none}
+  #charGrid{grid-template-columns:repeat(5,1fr);gap:9px;margin:9px 0}
+  .char{padding:0 0 8px;border-radius:16px}
+  .char .hero-art{height:96px;border-radius:15px 15px 0 0}
+  .char:last-child{grid-column:auto}.char:last-child .hero-art{height:96px}
+  .char .rarity{font-size:11px;margin:5px 0 1px}
+  .char b{font-size:14px}.char small{font-size:11px;line-height:1.42;padding:0 6px;margin-top:2px}
+  /* 答題雙欄：橫式補閱讀寬度，選項不用捲 */
+  .modal{padding:8px;align-items:center}
+  .modal-card{max-width:min(880px,96vw);max-height:96vh;max-height:96dvh;padding:14px 18px;border-radius:20px}
+  #quizArt{width:52px;height:52px;border-width:2px}
+  #quizNpc{font-size:16px}#quizScene{font-size:12px}
+  #quizQuestion{font-size:16.5px;line-height:1.5;margin:8px 0}
+  #quizOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .option{min-height:50px;margin:0;padding:9px 12px;font-size:14.5px}
+  #quizFeedback{padding:9px 12px;margin:8px 0;font-size:14px;line-height:1.55}
+  .quiz-row button{min-height:46px;font-size:14px}
+  .mini-grid{grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .mini-card{min-height:50px;padding:8px}
+  #interactText{font-size:15px;line-height:1.6}
+  /* 對話置底置中、不擋左右拇指區 */
+  #dialogue{width:min(720px,68vw);bottom:calc(10px + env(safe-area-inset-bottom));padding:12px 16px}
+  #dlgText{font-size:15px;line-height:1.6;margin:6px 0}
+  #dialogue .primary{min-height:44px}
+  /* 操作：左搖桿、右衝刺+互動並排拇指區 */
+  #sprintBtn{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:78px;height:78px}
+  #interactBtn{right:calc(106px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:78px;height:78px;font-size:17px}
+  body.touch-mode #dpad{display:none}
+  #controlHint{bottom:calc(10px + env(safe-area-inset-bottom));max-width:46vw;padding:6px 12px;font-size:12.5px}
+  body.touch-mode #controlHint{bottom:calc(10px + env(safe-area-inset-bottom))}
+  #approachRing{bottom:calc(104px + env(safe-area-inset-bottom))}
+  /* 開場：文字左、女巫師右，電影橫幅感 */
+  .cine-bar{height:6vh}
+  .cine-copy{left:6vw;right:auto;width:min(54vw,560px);bottom:calc(9vh + 86px);text-align:left}
+  .cine-copy h1{font-size:30px;margin:5px 0 4px}
+  .cine-copy p{font-size:14.5px;line-height:1.6}
+  #cineWitch{width:112px;right:6vw;top:13vh}
+  #cineGuardians{top:15%}.cine-guardian{width:82px;height:82px}
+  #cineKeys{top:17%}.cine-key{width:min(64px,calc((100vw - 80px)/7))}
+  .cine-ui{bottom:calc(6vh + 8px)}
+  .cine-skip,.cine-next{min-height:44px;padding:0 16px;font-size:14px}
+  /* 結局精簡 */
+  #ending h1{font-size:29px}
+  #ending .stats{grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+  #ending .stats div{padding:6px 3px;font-size:12px}
+  #reviewBox{font-size:12.5px;line-height:1.5}
+  #ending .primary,#ending .secondary{min-height:46px}
+  .codex-grid{grid-template-columns:repeat(3,1fr)}
+  .codex-grid img,.codex-grid canvas.codex-art{height:92px}
+}
+
+/* V38b 橫式實測修正：HUD不重疊、鍵盤提示不溢出、主選單一屏 */
+@media(orientation:landscape) and (max-height:560px){
+  #quest{max-width:19vw;font-size:12px;padding:5px 9px}
+  #scorePill,#seedPill,#keyPill,#levelPill{padding:5px 8px;font-size:12px}
+  #xpBar{display:none}
+  .icon-btn{min-height:38px;padding:5px 9px;font-size:12px}
+  .hud-left,.hud-mid,.hud-right{gap:5px}
+  #staminaWrap{flex-basis:170px}
+  #progressDots{gap:4px}.dot{width:10px;height:10px;border-width:1.5px}
+  #minimap{top:calc(102px + env(safe-area-inset-top));width:138px;height:28px;opacity:.92}
+  #menu .hint-text{display:none}
+  .menu-card h1{font-size:32px}
+  #hintText:empty{display:none}
+  body.kb-mode #sprintBtn{bottom:calc(118px + env(safe-area-inset-bottom))}
+  body.kb-mode #interactBtn{bottom:calc(118px + env(safe-area-inset-bottom))}
+  #controlHint{left:43%;max-width:74vw}
+  .keycap{min-width:24px;height:25px;padding:0 5px;font-size:12px}
+  .keycap.wide{min-width:54px}.keycap.wide2{min-width:36px}
+  .hint-label{font-size:11.5px;margin:0 5px 0 1px}
+  #hintKeyboard{gap:3px}
+  body.touch-mode #controlHint{left:50%;max-width:52vw;white-space:normal;text-align:center}
+}
+@media(orientation:landscape) and (max-height:560px){
+  body.touch-mode #sprintBtn{bottom:calc(16px + env(safe-area-inset-bottom))}
+  body.touch-mode #interactBtn{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .menu-card{padding-top:11px;padding-bottom:11px}
+}
+
+/* ===== V39 雙模式選擇：探索 / 快速通關 ===== */
+.mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 4px}
+.mode-card{min-height:74px;padding:12px 10px;border-radius:18px;border:2px solid rgba(149,213,178,.45);background:rgba(255,255,255,.06);color:#f4f7e8;text-align:center;transition:transform .12s,border-color .12s,background .12s}
+.mode-card b{display:block;font-size:18px;color:#fff0c2;margin-bottom:4px}
+.mode-card small{display:block;font-size:12.5px;line-height:1.5;color:#cdeac0}
+.mode-card.selected{border-color:#e8c476;background:rgba(232,196,118,.20);box-shadow:0 0 0 3px rgba(232,196,118,.30),0 14px 30px rgba(0,0,0,.4);transform:translateY(-2px)}
+body.quick-mode #controls,body.quick-mode #minimap,body.quick-mode #sideQuest,body.quick-mode #questLog,body.quick-mode #compass{display:none!important}
+@media(max-width:640px){.mode-card{min-height:68px;padding:10px 8px}.mode-card b{font-size:16.5px}.mode-card small{font-size:11.5px}}
+@media(orientation:landscape) and (max-height:560px){.mode-picker{margin:8px 0 2px}.mode-card{min-height:56px;padding:8px}.mode-card b{font-size:16px;margin-bottom:2px}}
+/* V39b 模式卡加入後主選單一屏收尾 */
+@media(max-width:640px){.badges{display:none}}
+@media(orientation:landscape) and (max-height:560px){
+  #menu .story{display:none}
+  .menu-card h1{font-size:29px}.menu-card h2{font-size:16px}
+  .teach-goal{font-size:12px;padding:6px 10px}
+  .primary,.secondary{min-height:43px}
+}

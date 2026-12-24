@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>山海光點：森林守護任務 V39 雙模式版（探索／快速通關）</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="p5layer" aria-hidden="true"></div>
+<div id="vignette"></div>
+<header id="hud" class="hidden">
+  <div class="hud-left"><div id="quest">任務：走近守護者</div><div id="compass">羅盤 <span id="compassText">—</span></div></div>
+  <div class="hud-mid"><div id="scorePill">分數 <span id="score">0</span></div><div id="seedPill">光種子 <span id="seeds">0</span>/9</div><div id="keyPill">鑰匙 <span id="keys">0</span>/7</div><div id="levelPill">守護者 Lv.<span id="level">1</span><span id="xpBar"><span id="xpFill"></span></span></div><button id="questBtn" class="icon-btn">任務</button><button id="bagBtn" class="icon-btn">背包</button><button id="skillBtn" class="icon-btn">技能</button><div id="comboPill" class="hidden">連擊 ×<span id="combo">0</span></div></div>
+  <div class="hud-right"><button id="viewBtn" class="icon-btn" aria-label="切換第一或第三視角">視角·第三</button><button id="soundBtn" class="icon-btn" aria-label="音樂開關">音樂</button><button id="pauseBtn" class="icon-btn" aria-label="暫停">暫停</button></div>
+  <div id="staminaWrap"><span>體力</span><div id="staminaBar"><div id="staminaFill"></div></div></div>
+  <div id="progressDots"></div>
+<div id="questLog"></div><div id="minimap"><div id="miniPlayer"></div><div id="miniNpc"></div></div><div id="sideQuest"></div></header>
+<div id="chapterBanner" class="hidden"><div id="chapterKicker">第一章</div><div id="chapterTitle">溪流森林</div></div>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div><div id="achievement" class="hidden"></div><div id="floatLayer"></div>
+<div id="approachRing" class="hidden"><div id="approachFill"></div><span>停留一下…</span></div>
+<section id="menu" class="panel-screen"><div class="menu-card">
+<div class="kicker">國中生 · 自然與永續 · p5.js 教學遊戲</div><h1>山海光點</h1><h2>森林守護任務</h2>
+<p class="story">森之女巫師的低語把你捲進森林深處……探索動物與森林知識，解鎖七把光之鑰匙，打開寶藏之門，回到原本的世界。</p>
+<p class="teach-goal">教學目標：國中生態情境推理——開放探索大地圖、和森林居民互動、完成支線任務與生態小遊戲，再走近守護者答題集鑰匙。</p><div class="badges"><span>章節敘事</span><span>探索世界</span><span>任務系統</span><span>森林冒險</span><span>第一／第三視角</span><span>森林音樂</span><span>收集成就</span><span>支線任務</span><span>生態小遊戲</span><span>圖鑑卡</span><span>傳送石</span></div>
+<div class="mode-picker" role="radiogroup" aria-label="選擇遊玩模式"><button type="button" id="modeExplore" class="mode-card selected" role="radio" aria-checked="true"><b>探索模式</b><small>大地圖探索・居民互動・支線收集・生態小遊戲</small></button><button type="button" id="modeQuick" class="mode-card" role="radio" aria-checked="false"><b>快速通關</b><small>只答 6 題・跳過探索・直接拿證書</small></button></div>
+<button id="startBtn" class="primary">▶ 點擊開始冒險</button>
+<button id="continueBtn" class="secondary hidden">繼續上次冒險</button>
+<div class="menu-row"><button id="howBtn" class="secondary">玩法</button><button id="mapBtn" class="secondary">地圖</button><button id="codexBtn" class="secondary">生態圖鑑</button><button id="menuSoundBtn" class="secondary">音樂：開</button></div>
+<label class="challenge"><input type="checkbox" id="challengeToggle"> 深林挑戰模式（體力消耗↑、答對加分）</label>
+<p class="hint-text">手機建議橫式：視野更寬，左手搖桿、右手衝刺與互動（直式也能玩）· 電腦：方向鍵／WASD 移動，空白鍵衝刺</p>
+</div></section>
+<section id="intro" class="hidden" aria-label="開場動畫">
+<canvas class="cine-photo" id="cinePhotoA" width="900" height="1400"></canvas><canvas class="cine-photo" id="cinePhotoB" width="900" height="1400"></canvas>
+<div class="cine-shade"></div><div id="cineParticles"></div>
+<div class="cine-bar top"></div><div class="cine-bar bottom"></div>
+<div id="cineHero" aria-hidden="true"><span class="hero-glow"></span><svg class="hero-svg" viewBox="0 0 120 160" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a9d8f"/><stop offset="1" stop-color="#14532d"/></linearGradient></defs><ellipse cx="60" cy="150" rx="34" ry="8" fill="rgba(0,0,0,.35)"/><path d="M42 92 L30 142 L46 146 L56 108 L66 146 L82 142 L74 92 Z" fill="#1d3557"/><path d="M38 52 Q60 40 82 52 L88 98 Q60 110 32 98 Z" fill="url(#hg)" stroke="#ffd166" stroke-width="2.5"/><rect x="24" y="56" width="16" height="40" rx="8" fill="#e76f51" stroke="#ffd166" stroke-width="2"/><circle cx="60" cy="34" r="19" fill="#ffd6a5"/><path d="M40 32 Q42 12 60 12 Q78 12 80 32 L86 32 Q60 24 34 32 Z" fill="#264653"/><circle cx="60" cy="76" r="7" fill="#ffe66d"/></svg></div>
+<div id="cineBranches" aria-hidden="true"><svg viewBox="0 0 800 500" preserveAspectRatio="none"><g fill="rgba(4,22,12,.92)"><ellipse cx="40" cy="10" rx="190" ry="80"/><ellipse cx="180" cy="-30" rx="170" ry="80"/><ellipse cx="760" cy="6" rx="200" ry="86"/><ellipse cx="620" cy="-36" rx="160" ry="76"/><ellipse cx="20" cy="500" rx="220" ry="90"/><ellipse cx="790" cy="505" rx="230" ry="96"/></g></svg></div>
+<div id="cineMist" aria-hidden="true"></div>
+<div id="cineWitch" aria-hidden="true"><canvas id="witchArt" width="420" height="420" role="img" aria-label="森之女巫師"></canvas></div>
+<div id="cineGuardians" aria-hidden="true"></div>
+<div id="cineKeys" aria-hidden="true"></div>
+<div class="cine-copy"><div class="cine-kicker" id="introKicker">序章</div><h1 id="introTitle"></h1><p id="introText"></p></div>
+<div class="cine-ui"><div id="introDots"></div><div class="cine-progress"><div id="cineProgressFill"></div></div>
+<div class="cine-btns"><button id="introVoice" class="cine-skip" aria-label="旁白開關">女巫師旁白：開</button><button id="introSkip" class="cine-skip">跳過動畫 ≫</button><button id="introNext" class="cine-next">繼續 ▶</button></div></div>
+</section>
+<section id="charSelect" class="panel-screen hidden"><div class="menu-card char-card">
+<div class="kicker">女巫師為你召來的夥伴</div><h1>五位森林夥伴</h1>
+<p class="story" id="charStory">每位角色都有專長與技能，探險中按「技能」就能使用。選一位陪你找七把鑰匙！</p>
+<div id="charGrid"></div>
+<button id="charStart" class="primary" disabled>選好角色，開始探險 ▶</button>
+</div></section>
+<section id="dialogue" class="hidden"><div id="dlgName">守護者</div><p id="dlgText"></p><button id="dlgBtn" class="primary">繼續 ▶</button></section>
+<section id="infoModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><h3 id="infoTitle">玩法</h3><div id="infoBody"></div><button id="infoClose" class="primary">知道了</button></div></section>
+<section id="quizModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card quiz">
+<div class="quiz-head"><canvas id="quizArt" width="360" height="360" role="img" aria-label="守護者真實照片"></canvas><div class="quiz-head-text"><div id="quizNpc">守護者</div><div id="quizScene"></div><div id="quizMeta">第 1 / 6 題</div></div></div><p id="quizQuestion"></p><div id="quizOptions"></div>
+<div id="quizFeedback" class="hidden"></div>
+<div class="quiz-row"><button id="hintBtn" class="secondary">松鼠跳跳提示（-20）</button><button id="quizSkillBtn" class="secondary">使用角色技能</button><button id="nextBtn" class="primary hidden">繼續冒險 →</button></div>
+<p id="hintText" class="hint-text"></p></div></section>
+<section id="interactModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card interact"><div id="interactKicker">森林互動</div><h3 id="interactTitle">互動</h3><p id="interactText"></p><div id="interactBody"></div><div id="interactFeedback" class="hidden"></div><div class="quiz-row"><button id="interactClose" class="secondary">先離開</button><button id="interactDone" class="primary hidden">完成，繼續探索</button></div></div></section>
+<section id="pauseModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><h3>暫停</h3><button id="resumeBtn" class="primary">繼續冒險</button><button id="restartBtn" class="secondary">重新開始</button><button id="homeBtn" class="secondary">回主選單</button></div></section>
+<section id="ending" class="panel-screen hidden"><div class="menu-card">
+<div class="kicker" id="endingKicker">冒險完成</div><h1 id="endingTitle">森林重新亮起來了</h1><p id="endingText" class="story"></p>
+<div id="endingStats" class="stats"></div><div id="reviewBox"></div>
+<p class="hint-text">今日守護行動（選一個寫入證書）</p>
+<div class="menu-row" id="actionRow"><button class="secondary action-btn selected" data-action="不亂丟垃圾，帶走自己的廢棄物">帶走垃圾</button><button class="secondary action-btn" data-action="夜晚減少強光，保護螢火蟲">保護螢火蟲</button><button class="secondary action-btn" data-action="支持在地農產與友善耕作">友善耕作</button></div>
+<input id="certName" type="text" placeholder="證書姓名（選填）" maxlength="20" aria-label="證書姓名">
+<input id="certEmail" type="email" placeholder="Email（選填，寄送證書）" aria-label="寄送證書的 Email">
+<div class="menu-row"><button id="certDownload" class="primary">下載證書 PNG</button><button id="certMail" class="secondary">寄送證書（開郵件 App）</button><button id="shareBtn" class="secondary">分享成果</button></div>
+<p class="hint-text cert-hint">寄送流程：先下載證書 PNG，再開啟郵件 App，請手動附上 PNG 後寄出（遊戲不會直接寄信）。</p><button id="againBtn" class="primary">再玩一次</button><button id="endingHomeBtn" class="secondary">回主選單</button>
+</div></section>
+<div id="rotateHint" class="hidden" role="status"><span class="rotate-phone" aria-hidden="true"></span><div class="rotate-copy"><b>建議橫式遊玩</b><small>視野更寬，看得到前方守護者；左手搖桿、右手衝刺互動更順。直式也能玩。</small></div><button id="rotateDismiss" type="button">直式玩</button></div>
+<div id="controls" class="hidden"><div id="controlHint" aria-label="操作提示"><div id="hintKeyboard"><span class="keycap" data-key="KeyW">W</span><span class="keycap" data-key="KeyA">A</span><span class="keycap" data-key="KeyS">S</span><span class="keycap" data-key="KeyD">D</span><span class="hint-sep">/</span><span class="keycap" data-key="ArrowUp">↑</span><span class="keycap" data-key="ArrowLeft">←</span><span class="keycap" data-key="ArrowDown">↓</span><span class="keycap" data-key="ArrowRight">→</span><span class="hint-label">移動</span><span class="keycap wide" data-key="Space">空白鍵</span><span class="hint-label">衝刺</span><span class="keycap" data-key="KeyV">V</span><span class="hint-label">視角</span><span class="keycap wide2" data-key="Escape">Esc</span><span class="hint-label">暫停</span><span class="keycap" data-key="KeyE">E</span><span class="hint-label">互動</span><span class="keycap" data-key="KeyQ">Q</span><span class="hint-label">任務</span></div><div id="hintTouch" class="hidden">左手拖曳搖桿移動 · 推到底自動衝刺 · 靠近發光物件按「互動」</div></div>
+<div id="joystick" class="hidden"><div id="joyKnob"></div></div>
+<button id="interactBtn" class="hidden" aria-label="互動"><span>互動</span></button>
+<button id="sprintBtn" aria-label="衝刺"><span>衝刺</span></button>
+<div id="dpad"><button data-dir="up" aria-label="上">▲</button><button data-dir="left" aria-label="左">◀</button><button data-dir="down" aria-label="下">▼</button><button data-dir="right" aria-label="右">▶</button></div></div>
+<script src="lib/p5.min.js"></script>
+<script src="js/game.js"></script>
+</body></html>
