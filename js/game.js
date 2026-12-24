@@ -1,5 +1,5 @@
 "use strict";
-/* 山海光點 V41 全物件高級化版（小山巨木／石碑／互動站／居民／守護者祭壇／前景）＋V39 雙模式版（探索大地圖／快速通關只答題）（筆電/平板/手機排版實測修復＋答題守護者真實照片＋光種子水晶化＋證書流程實測）（大地圖探索）（女巫師旁白＋多層視差推鏡＋環境引導）（空靈神秘女巫師旁白、無emoji、立繪canvas繪製）（Wikimedia Commons CC照片背景+真實動物+輕快音樂）（ECHO LOOP章節敘事＋小鎮探索＋GreenQuest任務系統）（國中生）：森林手遊畫風、好操作浮動搖桿、森林音樂、第一/第三視角切換、碰到動物出題。老師需求：p5.js、玩家+3提問者各2題、15題CSV、提示角色松鼠跳跳、3場景雙結局、計分音效證書。防丟錯，按鈕先綁定。 */
+/* 山海光點 V42 第一視角往前走＋45題隨機題庫＋大牌式視角推鏡切換；V41 全物件高級化版（小山巨木／石碑／互動站／居民／守護者祭壇／前景）＋V39 雙模式版（探索大地圖／快速通關只答題）（筆電/平板/手機排版實測修復＋答題守護者真實照片＋光種子水晶化＋證書流程實測）（大地圖探索）（女巫師旁白＋多層視差推鏡＋環境引導）（空靈神秘女巫師旁白、無emoji、立繪canvas繪製）（Wikimedia Commons CC照片背景+真實動物+輕快音樂）（ECHO LOOP章節敘事＋小鎮探索＋GreenQuest任務系統）（國中生）：森林手遊畫風、好操作浮動搖桿、森林音樂、第一/第三視角切換、碰到動物出題。老師需求：p5.js、玩家+3提問者各2題、45題CSV（每章15題隨機抽2、避開近期題目、選項洗牌）、提示角色松鼠跳跳、3場景雙結局、計分音效證書。防丟錯，按鈕先綁定。 */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -62,7 +62,37 @@ const FALLBACK=[
 ["【螢火蟲星空林】夜間強光污染對螢火蟲最可能的影響是？","干擾閃光溝通、降低繁殖成功率","讓牠們飛得更快","增加食物","讓幼蟲立刻成蟲","A","訊號被背景光淹沒"],
 ["【螢火蟲星空林】螢火蟲幼蟲多棲息在潮濕土壤或水邊，保護牠們應優先？","噴灑殺蟲劑","保留濕地與無農藥的棲地","鋪滿水泥","移除所有落葉","B","幼蟲期長，棲地品質決定族群"],
 ["【螢火蟲星空林】森林碳匯指的是什麼？","森林製造塑膠","樹木燃燒放碳","森林吸收並儲存二氧化碳","土壤變成煤炭","C","光合作用把碳固定在生物量中"],
-["【螢火蟲星空林】面對森林退化，最符合系統性治理的策略是？","只種單一樹種","源頭保護、棲地連結、社區監測與復育並行","把森林全部圍起來不管理","只靠口號宣傳","B","比較單點措施與系統治理"]
+["【螢火蟲星空林】面對森林退化，最符合系統性治理的策略是？","只種單一樹種","源頭保護、棲地連結、社區監測與復育並行","把森林全部圍起來不管理","只靠口號宣傳","B","比較單點措施與系統治理"],
+["【溪流森林】溪水溫度上升時，水中溶氧通常會如何變化，進而影響魚蝦？", "溶氧增加，魚蝦更活躍", "溶氧減少，魚蝦容易缺氧", "溶氧不變，只影響顏色", "溶氧變成二氧化碳", "B", "想想溫度與氣體溶解度的關係"],
+["【溪流森林】翻開溪邊石頭看到許多水生昆蟲幼蟲，通常代表這段溪流水質？", "嚴重污染", "完全沒有氧氣", "相對乾淨、溶氧充足", "鹽分很高", "C", "水生昆蟲幼蟲對污染很敏感"],
+["【溪流森林】溪流中蓋了高聳攔砂壩又沒有魚道，最可能阻斷什麼？", "魚類上下游洄游與基因交流", "溪水蒸發", "落葉分解", "鳥類飛行", "A", "想想魚要怎麼越過高牆"],
+["【溪流森林】溪岸被水泥護岸完全包覆後，岸邊生物最可能面臨什麼問題？", "棲地變多樣", "水溫自動降低", "食物自動增加", "躲藏與產卵的微棲地消失", "D", "比較自然岸邊的石縫與根系"],
+["【溪流森林】台灣藍鵲育雛期大量捕食昆蟲與小動物，對森林的角色是？", "破壞所有植物", "控制昆蟲數量、連結食物網", "讓溪水結冰", "製造噪音污染", "B", "從食物網的能量流動思考"],
+["【溪流森林】暴雨時山坡裸露、沒有植被，溪流最容易出現什麼現象？", "水變清澈", "溶氧暴增", "泥沙大量沖入、水變混濁", "魚群立刻增加", "C", "雨水會帶走沒有根系抓住的土壤"],
+["【溪流森林】溪邊枯枝落葉被真菌與細菌分解後，養分主要回到哪裡？", "消失不見", "進入土壤與水生食物網再利用", "變成塑膠", "全部蒸發到太空", "B", "分解者的工作是回收養分"],
+["【溪流森林】想判斷一條溪流是否健康，除了測化學數值，還可以觀察什麼？", "水生生物的種類與數量", "溪水的顏色深淺而已", "石頭的大小", "橋梁的高度", "A", "生物會用生存投票"],
+["【溪流森林】上游森林被砍伐，即使下游保護得很好，溪流仍可能受害，原因是？", "下游生物會自己搬家", "溪流是連通的系統，上游泥沙與污染會往下流", "森林砍伐只影響空氣", "魚會飛到上游", "B", "溪流由上游流向下游"],
+["【溪流森林】把外來觀賞魚放生到溪流，看似善心卻可能造成什麼後果？", "增加原生魚食物", "改善水質", "與原生魚競爭食物與棲地，甚至帶來疾病", "讓溪水變清", "C", "外來種進入新環境缺少天敵"],
+["【巨木苔蘚林】巨木樹冠下光線弱，能在林下存活的幼苗通常具備什麼特徵？", "耐陰、能利用微弱光線", "需要強光暴曬", "完全不需要光", "只在沙漠生長", "A", "林下光線被樹冠層層攔截"],
+["【巨木苔蘚林】許多樹木根部與菌根菌共生，雙方交換的是什麼？", "樹給菌遮蔭，菌給樹噪音", "樹提供醣類，菌幫助吸收水分與礦物質", "彼此搶奪養分到枯死", "菌讓樹變成石頭", "B", "共生是互利交換"],
+["【巨木苔蘚林】穿山甲因鱗片被盜獵而數量大減，對森林最直接的連鎖影響是？", "白蟻與螞蟻族群失衡、土壤翻鬆減少", "巨木立刻長高", "溪水變清", "苔蘚消失", "A", "想想穿山甲吃什麼、做什麼"],
+["【巨木苔蘚林】森林分成樹冠層、灌木層、草本層，這種分層最大的好處是？", "讓陽光完全進不來", "提供不同生物多樣的棲地與食物", "使土壤變硬", "阻止雨水落下", "B", "不同高度有不同光與濕度"],
+["【巨木苔蘚林】一棵巨木倒下後，它體內儲存的碳會如何？", "立刻全部變成氧氣", "消失不見", "經分解緩慢釋放，部分進入土壤", "變成塑膠", "C", "倒木分解需要很多年"],
+["【巨木苔蘚林】藤蔓攀爬巨木爭取陽光，這屬於生物間的哪種關係？", "互利共生", "競爭", "寄生蟲與宿主完全無害", "捕食", "B", "雙方都需要光"],
+["【巨木苔蘚林】許多森林果實被鳥獸吃下後種子隨糞便排出，這對植物的意義是？", "種子被消滅", "幫助種子傳播到新地點、減少母樹下競爭", "讓果實變毒", "阻止發芽", "B", "遠離母樹的幼苗機會更大"],
+["【巨木苔蘚林】林地落葉層被全部掃走清運，土壤最可能變得？", "更肥沃保水", "乾燥、養分流失、微生物減少", "自動長出巨木", "變成沙灘", "B", "落葉層是土壤的棉被與食物"],
+["【巨木苔蘚林】科學家讀巨木年輪的寬窄，主要可以推測過去的什麼資訊？", "動物的心情", "歷年氣候乾濕與生長條件", "溪流的魚種", "未來的天氣預報", "B", "年輪記錄每年的生長"],
+["【巨木苔蘚林】若要兼顧木材利用與森林生態，下列哪種做法較永續？", "全面皆伐後種單一樹種", "只砍成熟木、保留母樹與棲地並補植原生種", "把倒木全部燒掉", "在陡坡大量開路", "B", "保留森林結構與更新能力"],
+["【螢火蟲星空林】螢火蟲幼蟲常捕食蝸牛與螺類，這表示牠在食物網中是？", "生產者", "分解者", "消費者（捕食者）", "完全不吃東西", "C", "幼蟲會主動獵食"],
+["【螢火蟲星空林】步道旁路燈加裝遮罩、把光線往下照，對螢火蟲的好處是？", "讓夜空更亮", "減少光線外溢干擾閃光溝通", "吸引更多外來種", "讓幼蟲提早成蟲", "B", "控制光的方向與範圍"],
+["【螢火蟲星空林】森林土壤中儲存大量有機碳，翻耕或開發擾動土壤可能造成？", "碳被釋放到大氣、加劇暖化", "碳自動變成氧氣", "土壤變成冰", "完全沒有影響", "A", "土壤碳庫被擾動會釋放"],
+["【螢火蟲星空林】夜間開花的植物常靠蛾類與蝙蝠授粉，強光污染可能連鎖影響？", "授粉者活動受干擾、植物結果率下降", "花開得更多", "蝙蝠變成鳥", "完全無關", "A", "夜行性授粉者怕強光"],
+["【螢火蟲星空林】復育一片退化森林時，種多種原生樹比只種一種樹更好，主要是因為？", "看起來比較整齊", "多樣樹種提供多樣食物棲地、生態更穩定", "單一樹種長太快", "原生樹不需要水", "B", "多樣性帶來穩定性"],
+["【螢火蟲星空林】氣候暖化讓春天提早，昆蟲羽化與鳥類育雛時間錯開，可能造成？", "食物高峰錯過、幼鳥食物不足", "所有生物更健康", "森林立刻消失", "溪水結冰", "A", "物候不同步的後果"],
+["【螢火蟲星空林】不同螢火蟲物種閃光節奏不同，這種差異最重要的功能是？", "讓夜空好看", "幫助同種辨識、避免找錯配偶", "嚇跑所有天敵", "製造熱量", "B", "閃光是物種密碼"],
+["【螢火蟲星空林】農地大量噴灑殺蟲劑與除草劑，對螢火蟲幼蟲的威脅是？", "提供更多食物", "直接毒害並破壞潮濕棲地與獵物", "讓牠們飛更快", "完全無害", "B", "幼蟲住在土表與水邊"],
+["【螢火蟲星空林】在兩片被道路隔開的森林之間保留綠色廊道，主要目的是？", "讓車開更快", "讓動物能移動交流、維持族群連結", "增加光污染", "把森林切得更碎", "B", "廊道連接破碎棲地"],
+["【螢火蟲星空林】邀請居民長期記錄螢火蟲數量與出現時間，這種公民科學的價值是？", "只是好玩", "累積長期資料、及早發現族群變化", "取代所有科學研究", "讓螢火蟲變多", "B", "長期監測需要很多人力"]
 ].map(r=>({q:r[0],opts:r.slice(1,5),ans:"ABCD".indexOf(r[5]),hint:r[6]}));
 let QUESTIONS=FALLBACK.slice();
 /* 答題解說（教學回饋）：比提示更完整，說明因果；以題目原文為鍵，CSV 與內建題庫共用 */
@@ -81,7 +111,37 @@ const EXPLAIN={
 "【螢火蟲星空林】夜間強光污染對螢火蟲最可能的影響是？":"背景強光淹沒閃光訊號，干擾求偶溝通，降低繁殖成功率。",
 "【螢火蟲星空林】螢火蟲幼蟲多棲息在潮濕土壤或水邊，保護牠們應優先？":"幼蟲期長，保留濕地與無農藥的棲地品質，決定族群能否延續。",
 "【螢火蟲星空林】森林碳匯指的是什麼？":"樹木光合作用吸收二氧化碳並把碳固定在生物量與土壤中，稱為碳匯。",
-"【螢火蟲星空林】面對森林退化，最符合系統性治理的策略是？":"源頭保護、棲地連結、社區監測與復育並行，才能同時處理退化的多個成因。"};
+"【螢火蟲星空林】面對森林退化，最符合系統性治理的策略是？":"源頭保護、棲地連結、社區監測與復育並行，才能同時處理退化的多個成因。",
+"【溪流森林】溪水溫度上升時，水中溶氧通常會如何變化，進而影響魚蝦？":"水溫越高，氧氣在水中的溶解度越低，魚蝦與水生昆蟲更容易缺氧，樹蔭遮蔽因此能保護溪流生物。",
+"【溪流森林】翻開溪邊石頭看到許多水生昆蟲幼蟲，通常代表這段溪流水質？":"許多水生昆蟲幼蟲是水質指標生物，能大量存在通常表示溶氧充足、污染較低。",
+"【溪流森林】溪流中蓋了高聳攔砂壩又沒有魚道，最可能阻斷什麼？":"高壩阻斷魚類洄游與族群交流，上下游族群被隔離，長期會削弱遺傳多樣性。",
+"【溪流森林】溪岸被水泥護岸完全包覆後，岸邊生物最可能面臨什麼問題？":"水泥護岸消除石縫、根系與緩流區等微棲地，魚蝦與兩棲類失去躲藏與繁殖空間。",
+"【溪流森林】台灣藍鵲育雛期大量捕食昆蟲與小動物，對森林的角色是？":"藍鵲是食物網中的消費者，能調節昆蟲族群，也把能量傳遞到更高營養級。",
+"【溪流森林】暴雨時山坡裸露、沒有植被，溪流最容易出現什麼現象？":"裸露坡面在暴雨時大量流失土壤，泥沙淤積溪床、埋沒水生生物棲地。",
+"【溪流森林】溪邊枯枝落葉被真菌與細菌分解後，養分主要回到哪裡？":"分解者把有機物拆解成可再利用的養分，回到土壤與食物網中循環。",
+"【溪流森林】想判斷一條溪流是否健康，除了測化學數值，還可以觀察什麼？":"水生生物組成是長期水質的活指標，能反映化學檢測瞬間看不到的累積影響。",
+"【溪流森林】上游森林被砍伐，即使下游保護得很好，溪流仍可能受害，原因是？":"溪流是連通系統，上游的泥沙、污染與水溫變化都會傳遞到下游。",
+"【溪流森林】把外來觀賞魚放生到溪流，看似善心卻可能造成什麼後果？":"外來魚可能競爭、捕食原生生物並傳播疾病，放生常造成難以挽回的生態衝擊。",
+"【巨木苔蘚林】巨木樹冠下光線弱，能在林下存活的幼苗通常具備什麼特徵？":"耐陰幼苗能在弱光下緩慢生長，等大樹倒下出現光隙時再快速長高。",
+"【巨木苔蘚林】許多樹木根部與菌根菌共生，雙方交換的是什麼？":"菌根菌擴大根系吸收面積換取樹木的醣類，是森林地下的互利網絡。",
+"【巨木苔蘚林】穿山甲因鱗片被盜獵而數量大減，對森林最直接的連鎖影響是？":"穿山甲減少會讓白蟻螞蟻失去控制，挖洞翻土的生態功能也跟著消失。",
+"【巨木苔蘚林】森林分成樹冠層、灌木層、草本層，這種分層最大的好處是？":"垂直分層創造多種微環境，讓不同需求的生物各有棲地，提高生物多樣性。",
+"【巨木苔蘚林】一棵巨木倒下後，它體內儲存的碳會如何？":"倒木分解緩慢，碳一部分以二氧化碳釋放、一部分進入土壤成為碳庫。",
+"【巨木苔蘚林】藤蔓攀爬巨木爭取陽光，這屬於生物間的哪種關係？":"藤蔓與樹木競爭光線與空間，過量藤蔓甚至會壓垮樹冠。",
+"【巨木苔蘚林】許多森林果實被鳥獸吃下後種子隨糞便排出，這對植物的意義是？":"動物傳播讓種子遠離母樹，減少同種競爭並開拓新棲地。",
+"【巨木苔蘚林】林地落葉層被全部掃走清運，土壤最可能變得？":"落葉層保水、緩衝溫度並餵養分解者，清走會讓土壤貧瘠乾燥。",
+"【巨木苔蘚林】科學家讀巨木年輪的寬窄，主要可以推測過去的什麼資訊？":"年輪寬窄反映當年雨量與溫度，是重建過去氣候的天然檔案。",
+"【巨木苔蘚林】若要兼顧木材利用與森林生態，下列哪種做法較永續？":"選擇性伐採並保留母樹、倒木與原生更新，能維持森林結構與生態功能。",
+"【螢火蟲星空林】螢火蟲幼蟲常捕食蝸牛與螺類，這表示牠在食物網中是？":"螢火蟲幼蟲是捕食者，靠捕食蝸牛等小型動物獲得能量。",
+"【螢火蟲星空林】步道旁路燈加裝遮罩、把光線往下照，對螢火蟲的好處是？":"遮罩式照明減少光污染外溢，保留螢火蟲溝通所需的黑暗環境。",
+"【螢火蟲星空林】森林土壤中儲存大量有機碳，翻耕或開發擾動土壤可能造成？":"土壤是重要碳庫，擾動會加速有機碳分解成二氧化碳釋放到大氣。",
+"【螢火蟲星空林】夜間開花的植物常靠蛾類與蝙蝠授粉，強光污染可能連鎖影響？":"光污染干擾夜行性授粉者的活動與導航，連帶降低夜間開花植物的繁殖。",
+"【螢火蟲星空林】復育一片退化森林時，種多種原生樹比只種一種樹更好，主要是因為？":"多種原生樹提供不同季節的食物與棲地，抗病蟲害與氣候變化的能力也更強。",
+"【螢火蟲星空林】氣候暖化讓春天提早，昆蟲羽化與鳥類育雛時間錯開，可能造成？":"物候錯位會讓消費者錯過食物高峰，影響繁殖成功率。",
+"【螢火蟲星空林】不同螢火蟲物種閃光節奏不同，這種差異最重要的功能是？":"閃光頻率與圖案是物種辨識訊號，確保找到同種配偶。",
+"【螢火蟲星空林】農地大量噴灑殺蟲劑與除草劑，對螢火蟲幼蟲的威脅是？":"藥劑直接毒害幼蟲，也消滅牠的獵物與棲地植被，雙重打擊族群。",
+"【螢火蟲星空林】在兩片被道路隔開的森林之間保留綠色廊道，主要目的是？":"生態廊道讓動物安全移動與基因交流，緩解棲地破碎化。",
+"【螢火蟲星空林】邀請居民長期記錄螢火蟲數量與出現時間，這種公民科學的價值是？":"公民科學能以低成本累積大範圍長期資料，幫助發現趨勢與評估保育成效。"};
 const explainFor=q=>EXPLAIN[q.q]||q.hint;
 function parseCSV(text){
   text=text.replace(/^\uFEFF/,"");
@@ -101,7 +161,7 @@ async function loadQuestions(){
   try{const res=await fetch("data/questions.csv");if(!res.ok)throw new Error("csv");const qs=parseCSV(await res.text());if(qs.length>=15)QUESTIONS=qs;}catch(e){/* 單檔版用內建備援 */}
 }
 const S={mode:"menu",chapter:0,qInChapter:0,answered:0,correct:0,score:0,seeds:0,combo:0,bestCombo:0,stamina:100,
- view:store.get("forest-view")||"third",sound:store.get("forest-sound")!=="off",challenge:false,paused:false,quizOpen:false,
+ view:store.get("forest-view")||"third",viewBlend:store.get("forest-view")==="first"?1:0,viewFrom:store.get("forest-view")==="first"?1:0,viewAnim:1,sound:store.get("forest-sound")!=="off",challenge:false,paused:false,quizOpen:false,
  px:180,py:0,cam:0,visited:{},vx:0,vy:0,face:1,walk:0,hintStage:0,usedHint:false,wrong:[],restored:[],achieved:{},action:"不亂丟垃圾，帶走自己的廢棄物",
  pool:[],current:null,approach:0,seedItems:[],sprintCool:0,time:0,keys:0,hero:null,skillLeft:0,shield:false,hintFree:0,hintPaid:0,exhausted:false,dlgOpen:false,_quizAnswered:false,xp:0,interactDone:{},cards:{},badges:{},bag:{},nearInteract:null,interactOpen:false,faceSmooth:1,playMode:store.get("forest-playmode")==="quick"?"quick":"explore"};
 const DIALOGUES=[
@@ -254,7 +314,19 @@ const landmarkX=i=>520+i*((worldW()-1300)/8);
 function landmarkCheck(){LANDMARKS.forEach((lm,i)=>{const key=S.chapter+"-"+i;if(S.visited[key])return;
   if(Math.abs(landmarkX(i)-S.px)<86){S.visited[key]=true;S.score+=10;gainXP(8);floatNum("+10 探索",screenX(landmarkX(i)),groundY()-150,"#ffe9a8");toast("探索點："+lm[0]+" — "+lm[1],3400);sfx("seed");updateHUD();save()}})}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function chapterPool(ch){return shuffle(QUESTIONS.slice(ch*5,ch*5+5)).slice(0,2)}
+function chapterPool(ch){
+  // V42 題庫擴充：每章15題隨機抽2題不重複；避開最近玩過的題目，每次盡量不一樣；選項順序洗牌，答案位置也不同
+  const prefix="【"+CHAPTERS[ch].name+"】";
+  let bank=QUESTIONS.filter(q=>q.q.startsWith(prefix));
+  if(bank.length<2)bank=QUESTIONS.slice(ch*15,ch*15+15);
+  let recent=[];try{recent=JSON.parse(store.get("forest-recent-q")||"[]")}catch(e){recent=[]}
+  const fresh=bank.filter(q=>!recent.includes(q.q));
+  const picked=shuffle(fresh.length>=2?fresh:bank).slice(0,2);
+  recent=recent.concat(picked.map(q=>q.q)).slice(-24);
+  store.set("forest-recent-q",JSON.stringify(recent));
+  return picked.map(q=>{const order=shuffle([0,1,2,3]);
+    return {q:q.q,opts:order.map(i=>q.opts[i]),ans:order.indexOf(q.ans),hint:q.hint}});
+}
 function makeSeeds(){S.seedItems=[0.10,0.20,0.31,0.42,0.53,0.64,0.74,0.83,0.91].map((f,i)=>({x:worldW()*f,dy:58+(i%3)*36,taken:false,ph:Math.random()*6}))} /* 高度以 dy 相對地面，縮放不失效且都撿得到 */
 function save(){if(S.mode==="play")store.set("forest-save",JSON.stringify({chapter:S.chapter,qInChapter:S.qInChapter,answered:S.answered,correct:S.correct,score:S.score,seeds:S.seeds,stamina:S.stamina,challenge:S.challenge,wrong:S.wrong,restored:S.restored,hero:S.hero,keys:S.keys,skillLeft:S.skillLeft,shield:S.shield,hintFree:S.hintFree||0,bestCombo:S.bestCombo,combo:S.combo,action:S.action,visited:S.visited,pool:S.pool,px:S.px,xp:S.xp,interactDone:S.interactDone,cards:S.cards,badges:S.badges,bag:S.bag,seedTaken:S.seedItems.map(s=>!!s.taken),playMode:S.playMode}))}
 function toast(msg,ms=2200){const t=$("toast");t.textContent=msg;t.classList.remove("hidden");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hidden"),ms)}
@@ -607,7 +679,7 @@ function drawBackground(){
   const key=S.mode==="menu"?"menu":(S.chapter===1?"moss":"bg"+S.chapter);
   if(photoReady(key)){
     const par=clamp(-(S.cam||0)*0.06,-160,0);
-    const push=1+clamp(Math.hypot(S.vx,S.vy)/2600,0,0.16)+(S.mode==="play"?0.04:0);
+    const push=1+clamp(Math.hypot(S.vx,S.vy)/2600,0,0.16)+(S.mode==="play"?0.04:0)+(S.viewBlend||0)*0.10+(S.view==="first"&&Math.abs(S.vx)>330?0.07:0); // V42 第一視角FOV＋衝刺FOV kick
     const pw=(W+140)*push,ph=(H+80)*push;
     drawPhotoCover(PHOTOS[key],par-(pw-W)/2,-(ph-H)/2+Math.sin(t*0.6)*4,pw,ph,S.chapter===2?0.42:0.5);
     drawCachedLayer("landscape",0.16,drawPremiumLandscape); // V41 小山＋巨木多層視差（快取圖層）
@@ -892,9 +964,49 @@ function drawSeeds(t){S.seedItems.forEach(sd=>{if(sd.taken)return;const sx=scree
   ctx.fillStyle="rgba(6,26,16,.82)";ctx.beginPath();ctx.roundRect(sx-tw2/2,y+34,tw2,22,11);ctx.fill();
   ctx.strokeStyle="rgba(255,220,150,.75)";ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle="#ffeec2";ctx.fillText("光種子",sx,y+49)})}
-function drawFirstPerson(t){
+function drawForwardCorridor(t,alpha){
+  // V42 第一視角往前走：透視小徑向消失點收束、石板橫線隨前進距離朝玩家流動、
+  // 兩側枝葉由遠而近放大掠過、衝刺速度線，製造真的往森林深處走的感覺
+  if(alpha<=0.02)return;
+  const speed=Math.abs(S.vx||0),moving=speed>24;
+  const bob=moving?Math.abs(Math.sin(S.walk))*7:Math.sin(t*1.6)*1.6;
+  const vx=W/2+clamp((npcX()-S.px)*0.10,-W*0.12,W*0.12),vy=H*0.52+bob*0.35;
+  ctx.save();ctx.globalAlpha=alpha;
+  // 透視小徑
+  const pg=ctx.createLinearGradient(0,vy,0,H);
+  pg.addColorStop(0,"rgba(255,233,168,.05)");pg.addColorStop(1,"rgba(255,233,168,.20)");
+  ctx.fillStyle=pg;ctx.beginPath();
+  ctx.moveTo(vx-14,vy);ctx.lineTo(vx+14,vy);ctx.lineTo(W*0.82,H);ctx.lineTo(W*0.18,H);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(255,226,150,.35)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(vx-14,vy);ctx.lineTo(W*0.18,H);ctx.moveTo(vx+14,vy);ctx.lineTo(W*0.82,H);ctx.stroke();
+  // 石板橫線：相位由實際前進距離 S.px 驅動，越近越寬越快（透視流動）
+  const spacing=190,phase=((S.px%spacing)+spacing)%spacing/spacing;
+  for(let i=0;i<7;i++){const p=(i+phase)/7,yy=vy+Math.pow(p,2.1)*(H-vy),half=14+Math.pow(p,2.1)*(W*0.32-14);
+    ctx.strokeStyle=`rgba(255,240,200,${0.10+0.42*p})`;ctx.lineWidth=1+3.2*p;
+    ctx.beginPath();ctx.moveTo(vx-half,yy);ctx.lineTo(vx+half,yy);ctx.stroke();
+    // 石板塊
+    ctx.fillStyle=`rgba(120,140,125,${0.10+0.20*p})`;
+    ctx.beginPath();ctx.ellipse(vx+(i%2?half*0.42:-half*0.42),yy,half*0.30,3+7*p,0,0,7);ctx.fill()}
+  // 兩側枝葉掠過：深度相位由 px 驅動，由消失點向兩側放大飛出
+  for(let i=0;i<8;i++){const side=i%2?1:-1;
+    const p=(((S.px/260)+i*0.618)%1+1)%1,sc=0.16+Math.pow(p,2)*1.45;
+    const x=vx+side*(30+Math.pow(p,1.7)*W*0.52),y=vy-40+Math.pow(p,1.8)*(H*0.42)+(i%3)*26;
+    ctx.save();ctx.translate(x,y);ctx.scale(side*sc,sc);ctx.globalAlpha=alpha*(0.25+0.75*p);
+    leafCluster(0,0,44,i%3?"rgba(10,48,30,.95)":"rgba(16,66,40,.95)",0.96,i*37+5);
+    ctx.restore()}
+  // 衝刺速度線
+  if(speed>330){ctx.strokeStyle="rgba(255,246,210,.5)";ctx.lineWidth=2.4;ctx.lineCap="round";
+    for(let i=0;i<10;i++){const a=i/10*Math.PI*2+t*0.7,r0=Math.min(W,H)*(0.30+((i*37)%10)/38),r1=r0+46+speed*0.06;
+      ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*r0,H*0.48+Math.sin(a)*r0*0.72);
+      ctx.lineTo(W/2+Math.cos(a)*r1,H*0.48+Math.sin(a)*r1*0.72);ctx.stroke()}}
+  ctx.restore();
+  return bob;
+}
+function drawFirstPerson(t,alpha){
+  alpha=(alpha==null?1:alpha);if(alpha<=0.02)return;
+  const bob=drawForwardCorridor(t,alpha)||0;
   // 第一視角 v20：清楚寬視野（拿掉望遠鏡黑框），只留輕微邊角暗角＋導引箭頭＋小手
-  ctx.save();
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(0,bob*0.55);
   const vg=ctx.createRadialGradient(W/2,H*0.46,Math.min(W,H)*0.42,W/2,H*0.5,Math.max(W,H)*0.78);
   vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(4,20,12,.34)");
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
@@ -910,7 +1022,7 @@ function drawFirstPerson(t){
   ctx.strokeStyle="rgba(255,209,102,.8)";ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle="#fff3b0";ctx.textAlign="center";ctx.fillText(label,W/2,H*0.16+22);
   // V41 第一視角：精緻袖口、手指與黃銅提燈（角落呈現，不擋中央）
-  const swing=Math.sin(S.walk)*10;
+  const swing=Math.sin(S.walk)*(Math.abs(S.vx||0)>24?17:7); // V42 走路擺手幅度隨步伐
   [[0.055,swing,1],[0.945,-swing,-1]].forEach(hand=>{
     const hx=W*hand[0],hy=H+24+hand[1],d=hand[2];
     const sg=ctx.createLinearGradient(hx-42,hy-70,hx+42,hy+50);
@@ -1000,24 +1112,33 @@ function drawScene(){
   ctx.restore();
   drawInteractables();drawResidents();drawSeeds(S.time);
   const dist=Math.abs(npcX()-S.px);
-  if(S.view==="first"){
-    // NPC 放大置中偏向方位、種子與背景全可見，畫面清楚
-    const scale=clamp(2.15-dist/460,0.95,2.15)*clamp(H/620,0.55,1); // 第一視角橫式同依高度縮放
-    drawNPC(W/2+clamp((npcX()-S.px)*0.42,-W*0.34,W*0.34),groundY()+46,scale,S.time);
-    drawFirstPerson(S.time);
-  }else{
-    // 第三視角 v20：柔和地面光圈＋角色放大＋前景景深，高級手遊感
-    const pxs=screenX(S.px),nxs=screenX(npcX());
+  // V42 視角混合：b=0 第三視角、b=1 第一視角；切換時鏡頭平滑推近角色頭部（大牌遊戲 dolly 呈現）
+  const b=(S.viewBlend==null?(S.view==="first"?1:0):S.viewBlend);
+  const pxs=screenX(S.px),nxs=screenX(npcX());
+  const fpScale=clamp(2.15-dist/460,0.95,2.15)*clamp(H/620,0.55,1);
+  const tpScale=1.22*viewScale()/clamp(W/760,0.60,1);
+  const npcTargetX=W/2+clamp((npcX()-S.px)*0.42,-W*0.34,W*0.34);
+  const npcDrawX=nxs+(npcTargetX-nxs)*b;
+  if(b<0.98){
+    ctx.save();ctx.globalAlpha=1-b*0.85;
     const glow=ctx.createRadialGradient(pxs,groundY()+40,8,pxs,groundY()+40,150);
     glow.addColorStop(0,"rgba(255,230,109,.28)");glow.addColorStop(1,"rgba(255,230,109,0)");
     ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(pxs,groundY()+42,150,44,0,0,7);ctx.fill();
-    if(nxs>-220&&nxs<W+220)drawNPC(nxs,groundY()+36,1.22*viewScale()/clamp(W/760,0.60,1),S.time);
-    else{ // 守護者不在畫面內：邊緣金色光柱提示方向
-      const ex=nxs<0?26:W-26;ctx.save();ctx.globalAlpha=0.55+0.3*Math.sin(S.time*3);ctx.fillStyle="#ffd166";
-      ctx.beginPath();ctx.moveTo(ex,groundY()-170);ctx.lineTo(ex+(nxs<0?-16:16),groundY()-130);ctx.lineTo(ex,groundY()-90);ctx.closePath();ctx.fill();ctx.restore()}
-    drawExplorer(pxs,groundY()+40+S.py,1.34*viewScale()*(1+S.py/900),S.walk,S.face); // 第三視角：往下走略放大；V38 橫式依高度縮放不擋HUD
-    drawForeground(S.time);
+    if(!(nxs>-220&&nxs<W+220)&&b<0.5){ // 守護者不在畫面內：邊緣金色光柱提示方向
+      const ex=nxs<0?26:W-26;ctx.globalAlpha=(0.55+0.3*Math.sin(S.time*3))*(1-b*2);ctx.fillStyle="#ffd166";
+      ctx.beginPath();ctx.moveTo(ex,groundY()-170);ctx.lineTo(ex+(nxs<0?-16:16),groundY()-130);ctx.lineTo(ex,groundY()-90);ctx.closePath();ctx.fill()}
+    ctx.restore();
   }
+  if(npcDrawX>-320&&npcDrawX<W+320)
+    drawNPC(npcDrawX,groundY()+36+10*b,tpScale+(fpScale-tpScale)*b,S.time);
+  if(b<0.98){ // 角色隨推鏡放大、移向畫面中央下方並淡出（鏡頭進入頭部，不閃爍）
+    ctx.save();ctx.globalAlpha=clamp(1-Math.pow(b,2.4)*1.15,0,1);
+    const ex=pxs+(W/2-pxs)*b*0.72,ey=groundY()+40+S.py+b*H*0.16;
+    drawExplorer(ex,ey,1.34*viewScale()*(1+S.py/900)*(1+b*1.9),S.walk,S.face);
+    ctx.restore();
+    ctx.save();ctx.globalAlpha=1-b;drawForeground(S.time);ctx.restore();
+  }
+  if(b>0.02)drawFirstPerson(S.time,b);
 }
 
 /* ---------- 遊戲流程 ---------- */
@@ -1098,7 +1219,7 @@ function finishGame(){
   $("endingTitle").textContent=S.keys>=7?"七把鑰匙集滿！寶藏之門打開了":win?"森林重新亮起來了":"森林還在等你";
   $("endingText").textContent=win?(S.keys>=7?`你答對 ${S.correct}/6 題，三位守護者把光點交給你，你集滿七把鑰匙，打開寶藏之門，帶著森林的寶藏回到原本的世界。稱號：${S.correct===6?"森林守護大師":"光點守護者"}。`:`你答對 ${S.correct}/6 題，收集到 ${S.keys}/7 把鑰匙，森林重新亮起來了。稱號：${S.correct===5?"光點守護者":"森林小隊長"}。`):`你答對 ${S.correct}/6 題、收集到 ${S.keys}/7 把鑰匙，光點還差一點。看完錯題複習，再挑戰一次，你可以的。`;
   document.querySelectorAll(".action-btn").forEach(b=>b.classList.toggle("selected",b.dataset.action===S.action));
-  $("endingStats").innerHTML=`<div>分數<br>${S.score}</div><div>答對<br>${S.correct}/6</div><div>鑰匙<br>${S.keys}/7</div><div>光種子<br>${S.seeds}/9</div><div>最高連擊<br>${S.bestCombo}</div><div>守護者等級<br>Lv.${levelOf()}</div><div>圖鑑卡<br>${Object.keys(S.cards||{}).length}/15</div><div>森林互動<br>${Object.keys(S.interactDone||{}).length}/15</div><div>完成模式<br>${S.playMode==="quick"?"快速通關":"探索模式"}</div>`;
+  $("endingStats").innerHTML=`<div>分數<br>${S.score}</div><div>答對<br>${S.correct}/6</div><div>鑰匙<br>${S.keys}/7</div><div>光種子<br>${S.seeds}/9</div><div>最高連擊<br>${S.bestCombo}</div><div>守護者等級<br>Lv.${levelOf()}</div><div>圖鑑卡<br>${Object.keys(S.cards||{}).length}/15</div><div>森林互動<br>${Object.keys(S.interactDone||{}).length}/15</div><div>完成模式<br>${S.playMode==="quick"?"快速通關":"探索模式"}</div><div>證書等級<br>${certTier().label}</div>`;
   $("reviewBox").innerHTML=S.wrong.length?("<h3>錯題複習卡</h3>"+S.wrong.map(w=>`<p>題目：${w.q}<br>正解：${w.ans}<br>解說：${w.hint}</p>`).join("")):"<p>全對，沒有錯題！</p>";
   if(S.correct===6)achieve("perfect","全對守護者");
   if(S.seeds>=9)achieve("seeds","光種子全收集");
@@ -1117,11 +1238,16 @@ function forestLoop(ts){
 }
 function stepGame(dt){
   S.time+=dt;
+  if(S.viewAnim<1){S.viewAnim=Math.min(1,S.viewAnim+dt/0.45);
+    const e=S.viewAnim<0.5?4*S.viewAnim**3:1-Math.pow(-2*S.viewAnim+2,3)/2; // cubic ease-in-out
+    const target=S.view==="first"?1:0;S.viewBlend=S.viewFrom+(target-S.viewFrom)*e}
   if(S.mode==="play"&&!S.paused&&!S.quizOpen&&S.playMode!=="quick"){
     let ix=0,iy=0;
     if(keys.ArrowLeft||keys.KeyA)ix-=1;if(keys.ArrowRight||keys.KeyD)ix+=1;
     if(keys.ArrowUp||keys.KeyW)iy-=1;if(keys.ArrowDown||keys.KeyS)iy+=1;
     if(joy.active){ix+=joy.dx;iy+=joy.dy}
+    // V42 第一視角往前走：W/↑/搖桿上推＝朝守護者方向前進，S/↓＝後退，A D/左右＝側移（深度）
+    if(S.view==="first"){const fwd=-iy,strafe=ix;ix=fwd;iy=strafe*0.72}
     const mag=Math.hypot(ix,iy);if(mag>1){ix/=mag;iy/=mag}
     // 高級手遊手感：搖桿推到底自動衝刺（原神/荒野亂鬥式）、衝刺輸入緩衝150ms
     const sprintBuf=performance.now()-sprintBufferAt<150;
@@ -1254,7 +1380,12 @@ window.addEventListener("pointermove",e=>{
 });
 function joyEnd(e){if(e.pointerId!==joy.id)return;joy.active=false;joy.dx=0;joy.dy=0;joy.mag=0;joy.edge=false;$("joystick").classList.add("hidden");$("joystick").classList.remove("edge")}
 window.addEventListener("pointerup",joyEnd);window.addEventListener("pointercancel",joyEnd);
-function toggleView(){S.view=S.view==="first"?"third":"first";store.set("forest-view",S.view);toast(S.view==="first"?"第一視角：寬視野看森林":"第三視角：看見夥伴");sfx("click");updateHUD()}
+function toggleView(){
+  // V42 大牌遊戲式視角切換：不硬切，0.45秒鏡頭推鏡（dolly）＋FOV漸變，角色放大淡出/縮小淡入
+  S.view=S.view==="first"?"third":"first";store.set("forest-view",S.view);
+  S.viewFrom=(S.viewBlend==null?(S.view==="first"?0:1):S.viewBlend);S.viewAnim=0;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){S.viewBlend=S.view==="first"?1:0;S.viewAnim=1}
+  toast(S.view==="first"?"第一視角：W／上推往前走，A D 側移":"第三視角：看見夥伴");sfx("click");haptic(8);updateHUD()}
 function togglePause(force){if(S.mode!=="play")return;S.paused=force!=null?force:!S.paused;show("pauseModal",S.paused);if(S.paused)save();sfx("click")}
 function toggleSound(){S.sound=!S.sound;store.set("forest-sound",S.sound?"on":"off");if(S.sound){startMusic();sfx("click")}else stopMusic();updateHUD()}
 function useHint(){
@@ -1270,7 +1401,7 @@ function useHint(){
 }
 function showInfo(kind){
   const data={
-   how:["玩法與教學目標","教學目標（國中自然）：理解森林溪流、巨木苔蘚與螢火蟲棲地的生態關係，練習情境推理與證據判斷。<br>學習方式：走近動物守護者答題（每位2題共6題），答錯看解說、可用松鼠提示，錯題在結局複習。<br>移動：手機左手按住左半畫面拖曳搖桿（推到底自動衝刺），右手按衝刺鈕；電腦方向鍵／WASD 移動，空白鍵（或 Shift）衝刺。<br>碰到動物出題：走近守護者並停留一下，題目就會出現。每位守護者 2 題，共 6 題。<br>視角：右上角切換第一／第三視角（鍵盤 V）。<br>收集光種子 +20 分並回復體力；答對 +100，答錯 -30，連擊有加分。<br>開放探索：靠近發光物件或森林居民按「互動」（電腦 E 鍵），完成觀察、分類、配對、節奏與情境抉擇小遊戲，獲得經驗值、圖鑑卡與背包道具；按 Q 或「任務」看支線進度。傳送石可快速往返地圖兩端。<br>松鼠跳跳三階段提示合計 -20 分。<br>答對 4 題以上成功結局，結局可下載證書。"],
+   how:["玩法與教學目標","教學目標（國中自然）：理解森林溪流、巨木苔蘚與螢火蟲棲地的生態關係，練習情境推理與證據判斷。<br>學習方式：走近動物守護者答題（每位2題共6題），答錯看解說、可用松鼠提示，錯題在結局複習。<br>移動：手機左手按住左半畫面拖曳搖桿（推到底自動衝刺），右手按衝刺鈕；電腦方向鍵／WASD 移動，空白鍵（或 Shift）衝刺。<br>碰到動物出題：走近守護者並停留一下，題目就會出現。每位守護者 2 題，共 6 題。<br>視角：右上角切換第一／第三視角（鍵盤 V），切換有平滑推鏡動畫；第一視角按 W／↑／搖桿上推往前走、S／↓ 後退、A D 側移，衝刺時視野會擴張。題庫共 45 題（每章 15 題），每次隨機抽題並避開最近玩過的題目，選項順序也會洗牌，每次玩都不一樣。<br>收集光種子 +20 分並回復體力；答對 +100，答錯 -30，連擊有加分。<br>開放探索：靠近發光物件或森林居民按「互動」（電腦 E 鍵），完成觀察、分類、配對、節奏與情境抉擇小遊戲，獲得經驗值、圖鑑卡與背包道具；按 Q 或「任務」看支線進度。傳送石可快速往返地圖兩端。<br>松鼠跳跳三階段提示合計 -20 分。<br>答對 4 題以上成功結局。證書依分數分級：750 分以上傳說金級、600 金級、450 銀級、300 銅級、300 以下參與級，結局可下載或自動寄送分級證書。"],
    map:["地圖（V41 全物件高級化大地圖）","第一章 溪流森林 — 台灣藍鵲博士<br>第二章 巨木苔蘚林 — 穿山甲爺爺<br>第三章 螢火蟲星空林 — 螢火蟲奶奶<br><br>每章地圖約 4400px：沿路有探索石碑、光種子、森林居民、互動物件與傳送石。跟著羅盤、金色光柱與小地圖走；累了就用傳送石快速移動。"],
    quests:["任務日誌",questLogHTML()],
    bag:["守護者背包",bagHTML()],
@@ -1281,24 +1412,112 @@ function showInfo(kind){
   show("infoModal",true);sfx("click");
 }
 /* ---------- 證書 ---------- */
+function certTier(){
+  // V42 分級證書：依分數分級（傳說金／金／銀／銅／參與），稱號與配色不同
+  const s=S.score;
+  if(s>=750)return{id:"legend",label:"傳說金級",title:"森林守護大師",stars:5,
+    bg:["#2a1a4a","#081c15"],main:"#ffd700",sub:"#ffe9a8",accent:"#c77dff",ribbon:["#7b2cbf","#ffd700"]};
+  if(s>=600)return{id:"gold",label:"金級",title:"光點守護者",stars:4,
+    bg:["#1b4332","#081c15"],main:"#ffd166",sub:"#fff3b0",accent:"#95d5b2",ribbon:["#b8860b","#ffd166"]};
+  if(s>=450)return{id:"silver",label:"銀級",title:"森林巡守員",stars:3,
+    bg:["#1d3557","#0b1d2a"],main:"#dbe7f3",sub:"#f1faee",accent:"#a8dadc",ribbon:["#5a7a96","#dbe7f3"]};
+  if(s>=300)return{id:"bronze",label:"銅級",title:"森林小隊長",stars:2,
+    bg:["#3d2b1f","#1a120b"],main:"#e0a370",sub:"#f6e3ce",accent:"#95d5b2",ribbon:["#8c5a2b","#e0a370"]};
+  return{id:"join",label:"參與級",title:"森林小隊員",stars:1,
+    bg:["#14532d","#081c15"],main:"#95d5b2",sub:"#d8f3dc",accent:"#ffd166",ribbon:["#2d6a4f","#95d5b2"]};
+}
 function certCanvas(){
-  const c=document.createElement("canvas");c.width=1200;c.height=850;const x=c.getContext("2d");
-  const g=x.createLinearGradient(0,0,0,850);g.addColorStop(0,"#1b4332");g.addColorStop(1,"#081c15");x.fillStyle=g;x.fillRect(0,0,1200,850);
-  x.strokeStyle="#ffd166";x.lineWidth=6;x.strokeRect(36,36,1128,778);
-  x.fillStyle="#fff3b0";x.textAlign="center";x.font="900 64px 'Noto Sans TC',sans-serif";x.fillText("山海光點 · 森林守護證書",600,150);
-  x.font="700 34px 'Noto Sans TC',sans-serif";x.fillStyle="#95d5b2";
+  const tier=certTier();
+  const c=document.createElement("canvas");c.width=1600;c.height=1131;const x=c.getContext("2d");
+  // 底：深色漸層＋中央光暈＋防偽弧紋
+  const g=x.createRadialGradient(800,470,120,800,565,980);
+  g.addColorStop(0,tier.bg[0]);g.addColorStop(1,tier.bg[1]);x.fillStyle=g;x.fillRect(0,0,1600,1131);
+  x.save();x.globalAlpha=0.07;x.strokeStyle=tier.main;x.lineWidth=1.4;
+  for(let r=140;r<900;r+=46){x.beginPath();x.arc(800,565,r,0,7);x.stroke()}
+  for(let i=0;i<48;i++){const a=i/48*Math.PI*2;x.beginPath();
+    x.moveTo(800+Math.cos(a)*150,565+Math.sin(a)*150);
+    x.lineTo(800+Math.cos(a)*880,565+Math.sin(a)*880);x.stroke()}
+  x.restore();
+  // 水印大鑰匙（右下淡影）
+  if(photoReady("key")){x.save();x.globalAlpha=0.13;
+    x.drawImage(PHOTOS.key,1130,560,430,430);x.restore()}
+  // 三層邊框＋四角飾紋
+  const border=(inset,w,col)=>{x.strokeStyle=col;x.lineWidth=w;x.strokeRect(inset,inset,1600-inset*2,1131-inset*2)};
+  border(34,7,tier.main);border(52,2,tier.sub);border(66,1.2,tier.accent);
+  [[66,66,1,1],[1534,66,-1,1],[66,1065,1,-1],[1534,1065,-1,-1]].forEach(cn=>{
+    x.save();x.translate(cn[0],cn[1]);x.scale(cn[2],cn[3]);
+    x.strokeStyle=tier.main;x.lineWidth=4;x.beginPath();
+    x.moveTo(0,86);x.quadraticCurveTo(0,0,86,0);x.stroke();
+    x.lineWidth=2.4;x.beginPath();x.moveTo(0,58);x.quadraticCurveTo(0,0,58,0);x.stroke();
+    x.fillStyle=tier.main;x.beginPath();x.arc(20,20,7,0,7);x.fill();
+    for(let i=0;i<3;i++){x.fillStyle=tier.accent;x.beginPath();
+      x.ellipse(34+i*22,12+i*4,13,5.5,-0.6,0,7);x.fill();
+      x.beginPath();x.ellipse(12+i*4,34+i*22,5.5,13,0.6,0,7);x.fill()}
+    x.restore()});
+  x.textAlign="center";
+  // 頂部小字＋主標
+  x.fillStyle=tier.accent;x.font="700 30px 'Noto Sans TC',sans-serif";
+  x.fillText("國 中 自 然 與 永 續 教 學 遊 戲",800,150);
+  x.fillStyle=tier.main;x.font="900 88px 'Noto Sans TC',sans-serif";
+  x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=18;x.shadowOffsetY=5;
+  x.fillText("山海光點 · 森林守護證書",800,252);x.shadowBlur=0;x.shadowOffsetY=0;
+  // 分級徽章牌
+  const badge=tier.label+"證書 · "+"★".repeat(tier.stars);
+  x.font="900 40px 'Noto Sans TC',sans-serif";
+  const bw=x.measureText(badge).width+84;
+  const bg2=x.createLinearGradient(800-bw/2,0,800+bw/2,0);
+  bg2.addColorStop(0,tier.ribbon[0]);bg2.addColorStop(0.5,tier.main);bg2.addColorStop(1,tier.ribbon[0]);
+  x.fillStyle=bg2;x.beginPath();x.roundRect(800-bw/2,292,bw,70,35);x.fill();
+  x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=2;x.stroke();
+  x.fillStyle="#1a1207";x.fillText(badge,800,340);
+  // 姓名
   const name=($("certName").value||"森林守護者").trim();
-  x.fillText(name,600,250);
-  x.fillStyle="#f4f7e8";x.font="400 30px 'Noto Sans TC',sans-serif";
-  x.fillText(`完成森林守護任務：答對 ${S.correct}/6 題 · 分數 ${S.score} · 鑰匙 ${S.keys}/7 · 光種子 ${S.seeds}/9`,600,340);
-  x.fillText(`稱號：${S.correct===6?"森林守護大師":S.correct>=4?"光點守護者":"森林小隊長"} · ${S.playMode==="quick"?"快速通關模式":"探索模式"}`,600,410);
-  x.fillText(`今日守護行動：${S.action}`,600,490);
-  x.fillText(new Date().toLocaleDateString("zh-TW"),600,580);
-  x.font="400 24px 'Noto Sans TC',sans-serif";x.fillStyle="#b7e4c7";
-  x.fillText("國中生自然與永續教學遊戲 · p5.js",600,680);
+  x.fillStyle="#ffffff";x.font="900 76px 'Noto Sans TC',sans-serif";x.fillText(name,800,472);
+  x.strokeStyle=tier.main;x.lineWidth=3;
+  x.beginPath();x.moveTo(520,502);x.lineTo(1080,502);x.stroke();
+  x.fillStyle=tier.main;x.beginPath();x.arc(800,502,7,0,7);x.fill();
+  // 內文
+  x.fillStyle="#f4f7e8";x.font="400 36px 'Noto Sans TC',sans-serif";
+  x.fillText(`完成森林守護任務，獲頒「${tier.title}」稱號`,800,572);
+  x.font="400 31px 'Noto Sans TC',sans-serif";x.fillStyle=tier.sub;
+  x.fillText(S.playMode==="quick"?"快速通關模式":"探索模式",800,622);
+  // 成績格
+  const stats=[["分數",S.score],["答對",S.correct+"/6"],["鑰匙",S.keys+"/7"],["光種子",S.seeds+"/9"],["最高連擊",S.bestCombo]];
+  stats.forEach((st,i)=>{const bx=250+i*220;
+    x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.roundRect(bx,662,196,118,18);x.fill();
+    x.strokeStyle=tier.main;x.lineWidth=1.6;x.stroke();
+    x.fillStyle=tier.accent;x.font="700 25px 'Noto Sans TC',sans-serif";x.fillText(st[0],bx+98,706);
+    x.fillStyle="#ffffff";x.font="900 46px 'Noto Sans TC',sans-serif";x.fillText(String(st[1]),bx+98,758)});
+  x.fillStyle="#f4f7e8";x.font="400 32px 'Noto Sans TC',sans-serif";
+  x.fillText(`今日守護行動：${S.action}`,800,852);
+  // 獎章印章（左下）＋簽署（右下）
+  x.save();x.translate(300,948);
+  x.fillStyle=tier.ribbon[0];x.beginPath();
+  x.moveTo(-34,30);x.lineTo(-58,128);x.lineTo(-14,104);x.lineTo(6,132);x.lineTo(22,34);x.closePath();x.fill();
+  x.fillStyle=tier.ribbon[1];x.beginPath();
+  x.moveTo(34,30);x.lineTo(58,128);x.lineTo(14,104);x.lineTo(-6,132);x.lineTo(-22,34);x.closePath();x.fill();
+  const mg=x.createRadialGradient(-18,-20,8,0,0,74);
+  mg.addColorStop(0,"#fffbe8");mg.addColorStop(0.55,tier.main);mg.addColorStop(1,tier.ribbon[0]);
+  x.fillStyle=mg;x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=16;
+  x.beginPath();x.arc(0,0,72,0,7);x.fill();x.shadowBlur=0;
+  x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=3;
+  x.beginPath();x.arc(0,0,58,0,7);x.stroke();
+  x.setLineDash([5,5]);x.beginPath();x.arc(0,0,47,0,7);x.stroke();x.setLineDash([]);
+  x.fillStyle="#1a1207";x.font="900 44px 'Noto Sans TC',sans-serif";x.fillText("★",0,4);
+  x.font="900 25px 'Noto Sans TC',sans-serif";x.fillText(tier.label,0,38);
+  x.restore();
+  x.textAlign="right";x.fillStyle=tier.sub;x.font="400 29px 'Noto Sans TC',sans-serif";
+  x.fillText(new Date().toLocaleDateString("zh-TW"),1330,932);
+  x.font="italic 700 40px 'Noto Sans TC',sans-serif";x.fillStyle=tier.main;
+  x.fillText("森之女巫師",1330,992);
+  x.strokeStyle=tier.accent;x.lineWidth=2;
+  x.beginPath();x.moveTo(1060,1012);x.lineTo(1330,1012);x.stroke();
+  x.font="400 24px 'Noto Sans TC',sans-serif";x.fillStyle=tier.accent;
+  x.fillText("山海光點 · 森林守護任務",1330,1052);
+  x.textAlign="center";
   return c;
 }
-function downloadCert(){try{const a=document.createElement("a");a.download="山海光點_森林守護證書.png";a.href=certCanvas().toDataURL("image/png");a.click();toast("證書已下載")}catch(e){toast("此裝置不支援證書下載")}}
+function downloadCert(){try{const a=document.createElement("a");a.download="山海光點_"+certTier().label+"證書.png";a.href=certCanvas().toDataURL("image/png");a.click();toast("證書已下載")}catch(e){toast("此裝置不支援證書下載")}}
 /* 自動寄證書：部署 apps-script/Code.gs 後，把 Web App /exec 網址填入下一行（見 apps-script/設定說明.md）。 */
 const CERT_MAIL_ENDPOINT="";
 const CERT_MAIL_TOKEN="";
@@ -1321,7 +1540,7 @@ async function mailCert(){
   finally{certMailSending=false;if(btn){btn.disabled=false;btn.textContent=oldText||"自動寄送證書"}}
 }
 async function shareResult(){
-  const text=`我在《山海光點：森林守護任務》答對 ${S.correct}/6 題，分數 ${S.score}！`;
+  const text=`我在《山海光點：森林守護任務》答對 ${S.correct}/6 題，分數 ${S.score}，拿到${certTier().label}證書（${certTier().title}）！`;
   try{if(navigator.share){await navigator.share({title:"山海光點：森林守護任務",text})}else{await navigator.clipboard.writeText(text);toast("成果文字已複製")}}catch(e){toast("分享未完成，可以截圖成果或下載證書")}
 }
 /* ---------- V37 教學手遊開放探索：互動/NPC/支線/小遊戲/圖鑑/背包/等級 ----------
@@ -1842,6 +2061,6 @@ document.querySelectorAll(".action-btn").forEach(b=>b.addEventListener("click",(
   document.querySelectorAll(".action-btn").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");S.action=b.dataset.action;sfx("click")}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.mode==="play"&&!S.quizOpen)togglePause(true)});
 function refreshContinue(){show("continueBtn",!!store.get("forest-save"))}
-window.__forest={S,HEROES,hero,INTRO:()=>INTRO,speakIntro,stopVoice,toggleVoice,voiceOn:()=>voiceOn,showIntro,endIntro,showCharSelect,startGame,openQuiz,answer,nextAfterQuiz,finishGame,toggleView,togglePause,toggleSound,useSkill,useHint,showInfo,showDialogue,nextDlg,save,collectCheck,landmarkCheck,interactCheck,openInteract,closeInteract,completeInteract,gainXP,levelOf,sideQuestText,questLogHTML,bagHTML,INTERACTS,RESIDENTS,worldW,npcX,certCanvas,downloadCert,mailCert,shareResult,setMode,setPlayMode,syncOrientation,isLandscape,viewScale,QUESTIONS:()=>QUESTIONS,loop:forestLoop,stepGame};
+window.__forest={S,HEROES,hero,INTRO:()=>INTRO,speakIntro,stopVoice,toggleVoice,voiceOn:()=>voiceOn,showIntro,endIntro,showCharSelect,startGame,openQuiz,answer,nextAfterQuiz,finishGame,toggleView,togglePause,toggleSound,useSkill,useHint,showInfo,showDialogue,nextDlg,save,collectCheck,landmarkCheck,interactCheck,openInteract,closeInteract,completeInteract,gainXP,levelOf,sideQuestText,questLogHTML,bagHTML,INTERACTS,RESIDENTS,worldW,npcX,certCanvas,downloadCert,mailCert,shareResult,setMode,setPlayMode,syncOrientation,isLandscape,viewScale,QUESTIONS:()=>QUESTIONS,chapterPool,certTier,loop:forestLoop,stepGame};
 loadQuestions().then(()=>{refreshContinue();updateHUD();initP5()});
 refreshContinue();updateHUD();makeSeeds();

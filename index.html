@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>山海光點：森林守護任務 V41 全物件高級化版（探索／快速通關）</title>
+<title>山海光點：森林守護任務 V42 第一視角往前走·45題隨機題庫版（探索／快速通關）</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
 <button id="continueBtn" class="secondary hidden">繼續上次冒險</button>
 <div class="menu-row"><button id="howBtn" class="secondary">玩法</button><button id="mapBtn" class="secondary">地圖</button><button id="codexBtn" class="secondary">生態圖鑑</button><button id="menuSoundBtn" class="secondary">音樂：開</button></div>
 <label class="challenge"><input type="checkbox" id="challengeToggle"> 深林挑戰模式（體力消耗↑、答對加分）</label>
-<p class="hint-text">手機建議橫式：視野更寬，左手搖桿、右手衝刺與互動（直式也能玩）· 電腦：方向鍵／WASD 移動，空白鍵衝刺</p>
+<p class="hint-text">手機建議橫式：視野更寬，左手搖桿、右手衝刺與互動（直式也能玩）· 電腦：方向鍵／WASD 移動（第一視角 W 往前走），空白鍵衝刺，V 切換視角</p>
 </div></section>
 <section id="intro" class="hidden" aria-label="開場動畫">
 <canvas class="cine-photo" id="cinePhotoA" width="900" height="1400"></canvas><canvas class="cine-photo" id="cinePhotoB" width="900" height="1400"></canvas>
@@ -71,7 +71,7 @@
 <p class="hint-text cert-hint">輸入 Email 後按「自動寄送證書」，證書 PNG 會直接寄到信箱，不用手動附檔。</p><button id="againBtn" class="primary">再玩一次</button><button id="endingHomeBtn" class="secondary">回主選單</button>
 </div></section>
 <div id="rotateHint" class="hidden" role="status"><span class="rotate-phone" aria-hidden="true"></span><div class="rotate-copy"><b>建議橫式遊玩</b><small>視野更寬，看得到前方守護者；左手搖桿、右手衝刺互動更順。直式也能玩。</small></div><button id="rotateDismiss" type="button">直式玩</button></div>
-<div id="controls" class="hidden"><div id="controlHint" aria-label="操作提示"><div id="hintKeyboard"><span class="keycap" data-key="KeyW">W</span><span class="keycap" data-key="KeyA">A</span><span class="keycap" data-key="KeyS">S</span><span class="keycap" data-key="KeyD">D</span><span class="hint-sep">/</span><span class="keycap" data-key="ArrowUp">↑</span><span class="keycap" data-key="ArrowLeft">←</span><span class="keycap" data-key="ArrowDown">↓</span><span class="keycap" data-key="ArrowRight">→</span><span class="hint-label">移動</span><span class="keycap wide" data-key="Space">空白鍵</span><span class="hint-label">衝刺</span><span class="keycap" data-key="KeyV">V</span><span class="hint-label">視角</span><span class="keycap wide2" data-key="Escape">Esc</span><span class="hint-label">暫停</span><span class="keycap" data-key="KeyE">E</span><span class="hint-label">互動</span><span class="keycap" data-key="KeyQ">Q</span><span class="hint-label">任務</span></div><div id="hintTouch" class="hidden">左手拖曳搖桿移動 · 推到底自動衝刺 · 靠近發光物件按「互動」</div></div>
+<div id="controls" class="hidden"><div id="controlHint" aria-label="操作提示"><div id="hintKeyboard"><span class="keycap" data-key="KeyW">W</span><span class="keycap" data-key="KeyA">A</span><span class="keycap" data-key="KeyS">S</span><span class="keycap" data-key="KeyD">D</span><span class="hint-sep">/</span><span class="keycap" data-key="ArrowUp">↑</span><span class="keycap" data-key="ArrowLeft">←</span><span class="keycap" data-key="ArrowDown">↓</span><span class="keycap" data-key="ArrowRight">→</span><span class="hint-label">移動</span><span class="keycap wide" data-key="Space">空白鍵</span><span class="hint-label">衝刺</span><span class="keycap" data-key="KeyV">V</span><span class="hint-label">視角</span><span class="keycap wide2" data-key="Escape">Esc</span><span class="hint-label">暫停</span><span class="keycap" data-key="KeyE">E</span><span class="hint-label">互動</span><span class="keycap" data-key="KeyQ">Q</span><span class="hint-label">任務</span></div><div id="hintTouch" class="hidden">左手拖曳搖桿移動（第一視角上推往前走）· 推到底自動衝刺 · 靠近發光物件按「互動」</div></div>
 <div id="joystick" class="hidden"><div id="joyKnob"></div></div>
 <button id="interactBtn" class="hidden" aria-label="互動"><span>互動</span></button>
 <button id="sprintBtn" aria-label="衝刺"><span>衝刺</span></button>

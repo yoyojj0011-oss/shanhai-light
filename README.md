@@ -16,7 +16,9 @@
 ## 檔案結構
 
 - `index.html` 入口；`css/style.css`；`js/game.js`；`lib/p5.min.js`
-- `data/questions.csv` 題庫 15 題
+- `data/questions.csv` 題庫 45 題（每章 15 題隨機抽 2、避開近期題目、選項洗牌）
 - `assets/` 真實照片、角色立繪、走路分鏡圖、女巫師、鑰匙
 - `screenshots/` 遊戲截圖（含 V41 巨木探索物件）
 - `專案報告書.md`、`HackMD草稿.md`、`素材來源.md`、`版本進化紀錄.md`
+
+- V42：第一視角 W／上推往前走（透視小徑＋枝葉掠過＋衝刺視野擴張），視角切換 0.45 秒平滑推鏡不硬切。
