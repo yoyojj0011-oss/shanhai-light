@@ -1,5 +1,5 @@
 "use strict";
-/* 山海光點 V39 雙模式版（探索大地圖／快速通關只答題）（筆電/平板/手機排版實測修復＋答題守護者真實照片＋光種子水晶化＋證書流程實測）（大地圖探索）（女巫師旁白＋多層視差推鏡＋環境引導）（空靈神秘女巫師旁白、無emoji、立繪canvas繪製）（Wikimedia Commons CC照片背景+真實動物+輕快音樂）（ECHO LOOP章節敘事＋小鎮探索＋GreenQuest任務系統）（國中生）：森林手遊畫風、好操作浮動搖桿、森林音樂、第一/第三視角切換、碰到動物出題。老師需求：p5.js、玩家+3提問者各2題、15題CSV、提示角色松鼠跳跳、3場景雙結局、計分音效證書。防丟錯，按鈕先綁定。 */
+/* 山海光點 V41 全物件高級化版（小山巨木／石碑／互動站／居民／守護者祭壇／前景）＋V39 雙模式版（探索大地圖／快速通關只答題）（筆電/平板/手機排版實測修復＋答題守護者真實照片＋光種子水晶化＋證書流程實測）（大地圖探索）（女巫師旁白＋多層視差推鏡＋環境引導）（空靈神秘女巫師旁白、無emoji、立繪canvas繪製）（Wikimedia Commons CC照片背景+真實動物+輕快音樂）（ECHO LOOP章節敘事＋小鎮探索＋GreenQuest任務系統）（國中生）：森林手遊畫風、好操作浮動搖桿、森林音樂、第一/第三視角切換、碰到動物出題。老師需求：p5.js、玩家+3提問者各2題、15題CSV、提示角色松鼠跳跳、3場景雙結局、計分音效證書。防丟錯，按鈕先綁定。 */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -239,7 +239,7 @@ function nextDlg(){const d=dlgQueue.shift();if(!d){show("dialogue",false);S.quiz
  $("dlgName").textContent=d.n;$("dlgText").textContent=d.t;$("dlgBtn").textContent=dlgQueue.length?"繼續 ▶":"出發 ▶";show("dialogue",true);sfx("open")}
 const keys={};let joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0,mag:0,edge:false};
 const haptic=ms=>{try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}; // 高級手遊觸覺回饋（支援的手機才震）
-const canvas=$("scene"),ctx=canvas.getContext("2d");
+const canvas=$("scene");let ctx=canvas.getContext("2d"); // V41 圖層快取需暫時切換繪圖上下文
 let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(1.5,window.devicePixelRatio||1) /* 效能：手機畫布像素封頂，畫面仍清晰 */;W=window.innerWidth;H=window.innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
 window.addEventListener("resize",resize);resize();
@@ -336,6 +336,272 @@ function sfx(kind){if(!S.sound)return;audio();if(AC&&AC.state==="suspended")AC.r
 /* ---------- 繪圖：森林手遊畫風 ---------- */
 function tree(x,y,s,color,alpha){ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle="#4a3728";ctx.fillRect(x-6*s,y-70*s,12*s,70*s);ctx.fillStyle=color;
   [[0,-150,58],[-38,-115,44],[38,-115,44],[0,-105,50]].forEach(c=>{ctx.beginPath();ctx.arc(x+c[0]*s,y+c[1]*s,c[2]*s,0,7);ctx.fill()});ctx.restore()}
+/* ---------- V41 全物件高級化：小山／巨木／石碑／互動站／居民／前景 ----------
+   原創 Canvas 向量繪製：多層視差、材質切面、苔蘚藤蔓、體積光、粒子與地面接觸影。
+   不使用 emoji、不新增外部素材；所有物件依章節換色，手機與筆電共用同一套。 */
+const seeded=n=>{const x=Math.sin(n*127.1+S.chapter*311.7)*43758.5453;return x-Math.floor(x)};
+function poly(pts,fill,stroke,lw){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke()}}
+const leafSpriteCache=new Map();
+function leafCluster(x,y,r,color,alpha,seed){
+  // V41 效能：樹冠預先繪成快取圖層，每幀只貼圖，避免數千片葉子拖慢手機
+  const variant=Math.abs(Math.round(seed))%24,key=S.chapter+"-"+variant;
+  let spr=leafSpriteCache.get(key);
+  if(!spr){
+    spr=document.createElement("canvas");spr.width=320;spr.height=240;
+    const c=spr.getContext("2d"),cx=160,cy=120,rr=118,sd=variant*17+3;
+    const rnd=n=>{const v=Math.sin(n*127.1+S.chapter*311.7)*43758.5453;return v-Math.floor(v)};
+    c.beginPath();
+    for(let i=0;i<=14;i++){const a=i/14*6.283,rad=rr*(0.72+rnd(sd+i*3.7)*0.38);
+      const px=cx+Math.cos(a)*rad,py=cy+Math.sin(a)*rad*0.68;
+      if(i===0)c.moveTo(px,py);else{const pa=(i-0.5)/14*6.283,pr=rr*(0.86+rnd(sd+i*5.1)*0.30);
+        c.quadraticCurveTo(cx+Math.cos(pa)*pr,cy+Math.sin(pa)*pr*0.70,px,py)}}
+    c.closePath();
+    const base=c.createRadialGradient(cx-rr*0.28,cy-rr*0.34,4,cx,cy,rr*1.08);
+    base.addColorStop(0,S.chapter===2?"rgba(42,104,86,.96)":"rgba(48,128,76,.96)");
+    base.addColorStop(0.58,color);base.addColorStop(1,"rgba(4,24,15,.98)");
+    c.fillStyle=base;c.fill();c.save();c.clip();
+    for(let i=0;i<72;i++){
+      const a=rnd(sd+100+i*3.3)*6.283,d=Math.sqrt(rnd(sd+200+i*5.9))*rr*0.92;
+      const lx=cx+Math.cos(a)*d,ly=cy+Math.sin(a)*d*0.66,lr=5+rnd(sd+300+i)*rr*0.10;
+      const light=clamp(0.72-(lx-cx)/rr*0.34-(ly-cy)/rr*0.42,0.08,1);
+      c.fillStyle=S.chapter===2?`rgba(${70+light*70},${150+light*55},${130+light*45},${0.30+light*0.48})`:`rgba(${54+light*86},${145+light*82},${70+light*48},${0.30+light*0.50})`;
+      c.beginPath();c.ellipse(lx,ly,lr,lr*0.42,a+0.7,0,7);c.fill();
+    }
+    c.strokeStyle="rgba(18,34,24,.48)";c.lineCap="round";
+    for(let i=0;i<6;i++){c.lineWidth=2.6-i*0.22;c.beginPath();c.moveTo(cx,cy+rr*0.48);
+      c.quadraticCurveTo(cx+(rnd(sd+500+i)-0.5)*rr,cy,cx+(rnd(sd+600+i)-0.5)*rr*1.55,cy-rr*(0.28+rnd(sd+700+i)*0.42));c.stroke()}
+    c.restore();
+    c.strokeStyle=S.chapter===2?"rgba(190,220,255,.24)":"rgba(255,246,190,.30)";c.lineWidth=2;
+    c.beginPath();c.arc(cx,cy,rr*0.86,Math.PI*1.05,Math.PI*1.62);c.stroke();
+    leafSpriteCache.set(key,spr);
+  }
+  ctx.save();ctx.globalAlpha=alpha;
+  const w=r*2.72,h=w*0.75;
+  ctx.drawImage(spr,x-w/2,y-h/2,w,h);
+  ctx.restore();
+}
+function drawGiantTree(x,baseY,h,w,alpha,seed){
+  const topY=baseY-h,sway=Math.sin(S.time*0.55+seed)*Math.min(7,h*0.012);
+  ctx.save();ctx.globalAlpha=alpha;
+  // 地面接觸影與板根
+  ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(x,baseY+8,w*1.55,w*0.20,0,0,7);ctx.fill();
+  for(let i=-2;i<=2;i++){const dir=i===0?0:Math.sign(i),reach=w*(1.15+Math.abs(i)*0.48);
+    const rg=ctx.createLinearGradient(x,baseY-h*0.20,x+dir*reach,baseY);
+    rg.addColorStop(0,"#5a4030");rg.addColorStop(1,"#1d2b20");
+    poly([[x+dir*w*0.18,baseY-h*0.23],[x+dir*reach,baseY+4],[x+dir*w*0.52,baseY+5],[x+dir*w*0.30,baseY-h*0.10]],rg,"rgba(255,226,170,.16)",1)}
+  // 主幹：漸層、扭轉輪廓、樹皮溝紋與苔蘚
+  const tg=ctx.createLinearGradient(x-w,topY,x+w,baseY);
+  tg.addColorStop(0,S.chapter===2?"#4a4038":"#7a5a3d");tg.addColorStop(0.42,"#4b3828");tg.addColorStop(1,"#16251c");
+  ctx.beginPath();ctx.moveTo(x-w*0.72,baseY);
+  ctx.bezierCurveTo(x-w*0.58,baseY-h*0.34,x-w*0.34+sway*0.35,baseY-h*0.66,x-w*0.20+sway,topY+h*0.16);
+  ctx.lineTo(x+w*0.24+sway,topY+h*0.16);
+  ctx.bezierCurveTo(x+w*0.42+sway*0.35,baseY-h*0.64,x+w*0.66,baseY-h*0.32,x+w*0.78,baseY);
+  ctx.closePath();ctx.fillStyle=tg;ctx.fill();
+  ctx.save();ctx.clip();
+  for(let i=0;i<10;i++){const bx=x-w*0.62+i*w*0.09+seeded(seed+i)*5;
+    ctx.strokeStyle=i%3?"rgba(20,12,8,.38)":"rgba(255,224,170,.20)";ctx.lineWidth=i%3?2.2:1.2;
+    ctx.beginPath();ctx.moveTo(bx,baseY);ctx.bezierCurveTo(bx+Math.sin(i+seed)*10,baseY-h*0.35,bx+sway*0.5+Math.cos(i)*8,baseY-h*0.68,bx+sway,topY+h*0.18);ctx.stroke()}
+  for(let i=0;i<11;i++){const mx=x+(seeded(seed+40+i)-0.5)*w*1.15,my=baseY-seeded(seed+80+i)*h*0.72;
+    ctx.fillStyle=S.chapter===2?"rgba(87,170,145,.34)":"rgba(95,190,105,.38)";
+    ctx.beginPath();ctx.ellipse(mx,my,5+seeded(seed+i)*13,3+seeded(seed+9+i)*7,seeded(seed+i)*3,0,7);ctx.fill()}
+  const rim=ctx.createLinearGradient(x-w,0,x+w,0);rim.addColorStop(0,"rgba(0,0,0,.34)");rim.addColorStop(0.68,"rgba(0,0,0,0)");rim.addColorStop(1,S.chapter===2?"rgba(190,215,255,.28)":"rgba(255,238,180,.30)");
+  ctx.fillStyle=rim;ctx.fillRect(x-w,topY,w*2,h);ctx.restore();
+  // 粗枝
+  ctx.lineCap="round";
+  [[-1,0.72,0.34],[1,0.78,0.40],[-1,0.88,0.28],[1,0.92,0.31]].forEach((b,i)=>{
+    ctx.strokeStyle=i%2?"#3d2d22":"#54402e";ctx.lineWidth=Math.max(5,w*(0.20-i*0.025));
+    ctx.beginPath();ctx.moveTo(x+sway*b[1],baseY-h*b[1]);
+    ctx.quadraticCurveTo(x+b[0]*w*1.25+sway,baseY-h*(b[1]+0.08),x+b[0]*w*(1.7+b[2])+sway*1.2,baseY-h*(b[1]+0.16));ctx.stroke()});
+  // 垂藤與苔蘚簾
+  for(let i=0;i<5;i++){const vx=x+(i-3)*w*0.48+sway,vl=h*(0.16+seeded(seed+120+i)*0.18);
+    ctx.strokeStyle="rgba(82,166,105,.52)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(vx,topY+h*0.24);ctx.quadraticCurveTo(vx+Math.sin(S.time+i)*7,topY+h*0.24+vl*0.55,vx+Math.sin(S.time*0.8+i)*10,topY+h*0.24+vl);ctx.stroke();
+    for(let j=1;j<5;j++){ctx.fillStyle="rgba(116,205,130,.55)";ctx.beginPath();ctx.ellipse(vx+Math.sin(j+i)*5,topY+h*0.24+vl*j/5,5,2.6,j,0,7);ctx.fill()}}
+  // 多層樹冠
+  const canopy=S.chapter===2?"rgba(18,64,54,.96)":(S.chapter===1?"rgba(18,83,52,.96)":"rgba(31,111,67,.94)");
+  leafCluster(x-w*1.25+sway,topY+h*0.20,w*1.25,canopy,0.92,seed+201);
+  leafCluster(x+w*1.28+sway,topY+h*0.18,w*1.32,canopy,0.94,seed+301);
+  leafCluster(x+sway,topY+h*0.08,w*1.55,canopy,0.98,seed+401);
+  ctx.restore();
+}
+function drawMountainLayer(baseY,amp,parallax,seed,alpha,near){
+  const spacing=near?520:680,off=-(((S.cam||0)*parallax)%spacing);
+  const pal=S.chapter===2?["rgba(42,62,104,.62)","rgba(16,34,66,.78)","rgba(190,215,255,.42)"]:(S.chapter===1?["rgba(38,96,78,.54)","rgba(14,58,48,.72)","rgba(220,255,225,.36)"]:["rgba(72,128,116,.48)","rgba(30,88,76,.68)","rgba(255,246,200,.40)"]);
+  ctx.save();ctx.globalAlpha=alpha;
+  for(let k=-1;k<Math.ceil(W/spacing)+2;k++){
+    const x=off+k*spacing;
+    // 有機山脊：每段多個大小峰、鞍部與岩層折線，不用單一三角形
+    const pts=[];const peaks=[0.34,0.72,0.48,1.0,0.58,0.82,0.40];
+    for(let i=0;i<peaks.length;i++){
+      const fx=i/(peaks.length-1),h=amp*peaks[i]*(0.82+seeded(seed+k*31+i*7)*0.30);
+      pts.push([x+fx*spacing,baseY-h]);
+      if(i<peaks.length-1)pts.push([x+(fx+0.5/(peaks.length-1))*spacing,baseY-amp*(0.24+seeded(seed+k*41+i*11)*0.20)]);
+    }
+    const g=ctx.createLinearGradient(x,baseY-amp,x+spacing,baseY);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);
+    ctx.beginPath();ctx.moveTo(x-30,baseY);
+    pts.forEach((pt,i)=>{if(i===0)ctx.lineTo(pt[0],pt[1]);else{const prev=pts[i-1];ctx.quadraticCurveTo(prev[0]+(pt[0]-prev[0])*0.55,prev[1]+(pt[1]-prev[1])*0.18,pt[0],pt[1])}});
+    ctx.lineTo(x+spacing+30,baseY);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+    // 岩層切面與受光脊線
+    for(let i=1;i<pts.length-1;i+=2){const pt=pts[i];
+      poly([[pt[0],pt[1]],[pt[0]+spacing*0.10,baseY-amp*0.20],[pt[0]+spacing*0.16,baseY],[pt[0]+spacing*0.035,baseY]],"rgba(3,24,20,.18)");
+      ctx.strokeStyle=pal[2];ctx.lineWidth=near?1.7:1.3;ctx.beginPath();
+      ctx.moveTo(pts[i-1][0],pts[i-1][1]);ctx.quadraticCurveTo(pt[0]-spacing*0.035,pt[1]+amp*0.08,pt[0],pt[1]);
+      ctx.quadraticCurveTo(pt[0]+spacing*0.04,pt[1]+amp*0.10,pts[i+1][0],pts[i+1][1]);ctx.stroke();
+    }
+    // 主峰薄霧亮面（小面積，不做雪糕三角）
+    const main=pts[7]||pts[3];
+    poly([[main[0],main[1]],[main[0]-spacing*0.045,main[1]+amp*0.13],[main[0]-spacing*0.012,main[1]+amp*0.09],[main[0]+spacing*0.022,main[1]+amp*0.15],[main[0]+spacing*0.052,main[1]+amp*0.10]],S.chapter===2?"rgba(226,238,255,.52)":"rgba(245,255,240,.40)");
+    // 山腰林線與霧帶
+    for(let i=0;i<10;i++){const tx=x+spacing*(0.04+i*0.053),ty=baseY-amp*(0.06+seeded(seed+k*100+i)*0.20);
+      ctx.fillStyle="rgba(7,42,30,.52)";ctx.beginPath();ctx.moveTo(tx,ty-13);ctx.lineTo(tx-6,ty+5);ctx.lineTo(tx+6,ty+5);ctx.closePath();ctx.fill()}
+    const fog=ctx.createLinearGradient(x,baseY-amp*0.34,x,baseY);
+    fog.addColorStop(0,"rgba(235,255,245,0)");fog.addColorStop(1,S.chapter===2?"rgba(170,195,235,.18)":"rgba(235,255,240,.20)");
+    ctx.fillStyle=fog;ctx.fillRect(x-20,baseY-amp*0.34,spacing+40,amp*0.34);
+  }
+  ctx.restore();
+}
+function drawPremiumLandscape(t){
+  // 小山：遠近兩層視差山巒，先於霧與調色，形成照片之上的景深
+  drawMountainLayer(H*0.63,H*0.29,0.045,11,0.62,false);
+  drawMountainLayer(H*0.71,H*0.23,0.11,71,0.72,true);
+  // 巨木：左右與中遠景三棵，隨鏡頭不同速度移動
+  const base=groundY()+54;
+  const spots=[[-0.08,0.30,H*0.86,54,0.96,5],[0.48,0.18,H*0.68,40,0.72,19],[1.04,0.38,H*0.94,62,0.98,33]];
+  spots.forEach(sp=>{const span=W+360;let x=((sp[0]*span-(S.cam||0)*sp[1])%span+span)%span-180;
+    drawGiantTree(x,base,sp[2],sp[3]*clamp(W/900,0.72,1.15),sp[4],sp[5])});
+  // 漂浮孢子／花粉，強化高級手遊空氣感
+  ctx.save();for(let i=0;i<10;i++){const x=(seeded(i*13)*W+t*(5+i%4*3))%(W+30)-15,y=H*(0.22+seeded(i*29)*0.55)+Math.sin(t*1.3+i)*12;
+    ctx.globalAlpha=0.16+0.30*Math.abs(Math.sin(t*1.7+i));ctx.fillStyle=S.chapter===2?"#cfe4ff":"#fff0b8";
+    ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,1.4+seeded(i)*2.2,0,7);ctx.fill()}
+  ctx.restore();
+}
+function drawGroundDetails(t){
+  const gy=groundY();
+  // 石板小徑：透視橢圓石板、苔邊與反光，隨鏡頭移動
+  ctx.save();
+  for(let row=0;row<3;row++){const y=gy+30+row*24,spacing=118-row*14,off=-(((S.cam||0)*(0.82+row*0.08))%spacing);
+    for(let k=-1;k<W/spacing+2;k++){const x=off+k*spacing+(row%2)*34,ww=42+row*13+seeded(k*7+row)*12;
+      const g=ctx.createRadialGradient(x-ww*0.25,y-4,2,x,y,ww*0.62);
+      g.addColorStop(0,S.chapter===2?"rgba(150,170,190,.42)":"rgba(214,205,170,.46)");g.addColorStop(0.72,"rgba(92,105,88,.36)");g.addColorStop(1,"rgba(30,48,38,.08)");
+      ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,ww*0.62,10+row*3,seeded(k+row)*0.12-0.06,0,7);ctx.fill();
+      ctx.strokeStyle="rgba(95,190,105,.30)";ctx.lineWidth=1.2;ctx.stroke()}}
+  // 草叢、蕨葉、花、菇、岩石、倒木：依世界位置重複但每處形狀不同
+  const spacing=150,off=-(((S.cam||0)*0.94)%spacing),start=Math.floor((S.cam||0)*0.94/spacing);
+  for(let k=-1;k<W/spacing+2;k++){const idx=start+k,x=off+k*spacing+seeded(idx*3)*28,y=gy+48+seeded(idx*7)*Math.max(34,H*0.13),kind=Math.floor(seeded(idx*11)*6);
+    ctx.save();ctx.translate(x,y);
+    ctx.fillStyle="rgba(0,0,0,.26)";ctx.beginPath();ctx.ellipse(0,5,24,6,0,0,7);ctx.fill();
+    if(kind===0){ // 蕨葉
+      for(let i=-3;i<=3;i++){ctx.strokeStyle=i%2?"rgba(64,170,96,.92)":"rgba(116,220,140,.9)";ctx.lineWidth=2.4;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(0,4);ctx.quadraticCurveTo(i*7,-18-Math.abs(i)*2,i*13,-30+Math.abs(i)*4+Math.sin(t*1.8+idx+i)*2);ctx.stroke();
+        for(let j=1;j<5;j++){ctx.fillStyle="rgba(120,225,150,.72)";ctx.beginPath();ctx.ellipse(i*j*2.4,-j*6,5,2.2,i*0.25,0,7);ctx.fill()}}
+    }else if(kind===1){ // 野花叢
+      for(let i=0;i<7;i++){const fx=(seeded(idx+i)-0.5)*42,fy=-8-seeded(idx+20+i)*18;
+        ctx.strokeStyle="rgba(70,175,100,.9)";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(fx,4);ctx.quadraticCurveTo(fx+3,fy*0.5,fx,fy);ctx.stroke();
+        ctx.fillStyle=[S.chapter===2?"#b8c8ff":"#ffd6e8","#fff3b0","#cdb4ff"][i%3];
+        for(let p=0;p<5;p++){const a=p*1.257;ctx.beginPath();ctx.ellipse(fx+Math.cos(a)*4,fy+Math.sin(a)*4,4.4,2.7,a,0,7);ctx.fill()}
+        ctx.fillStyle="#ffcf5c";ctx.beginPath();ctx.arc(fx,fy,2.6,0,7);ctx.fill()}
+    }else if(kind===2){ // 菇群
+      [[-13,0,15],[2,-7,21],[16,1,12]].forEach(m=>{ctx.fillStyle="#e8dcc4";ctx.beginPath();ctx.ellipse(m[0],m[1],m[2]*0.34,m[2]*0.55,0,0,7);ctx.fill();
+        const cg=ctx.createRadialGradient(m[0]-4,m[1]-m[2]*0.72,2,m[0],m[1]-m[2]*0.45,m[2]);
+        cg.addColorStop(0,S.chapter===2?"#9fd8ff":"#ffb4a2");cg.addColorStop(1,S.chapter===2?"#315a8c":"#9d4e46");
+        ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(m[0],m[1]-m[2]*0.45,m[2],m[2]*0.52,0,Math.PI,0);ctx.fill();
+        ctx.fillStyle="rgba(255,255,255,.78)";[[-0.35,-0.68],[0.18,-0.82],[0.48,-0.58]].forEach(d=>{ctx.beginPath();ctx.arc(m[0]+d[0]*m[2],m[1]+d[1]*m[2],2.1,0,7);ctx.fill()})});
+    }else if(kind===3){ // 苔蘚岩石
+      poly([[-26,5],[-18,-15],[-3,-24],[17,-18],[27,4]],"#53665c","rgba(220,255,230,.28)",1.4);
+      poly([[-3,-24],[17,-18],[27,4],[4,5]],"rgba(8,28,22,.34)");
+      ctx.fillStyle="rgba(95,200,110,.72)";ctx.beginPath();ctx.ellipse(-8,-17,15,6,-0.25,0,7);ctx.ellipse(10,-13,11,5,0.2,0,7);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.28)";ctx.beginPath();ctx.moveTo(-17,-14);ctx.lineTo(-3,-23);ctx.lineTo(15,-17);ctx.stroke();
+    }else if(kind===4){ // 倒木與年輪
+      ctx.save();ctx.rotate(-0.045);
+      const lg=ctx.createLinearGradient(0,-18,0,8);lg.addColorStop(0,"#7a5a3d");lg.addColorStop(1,"#2c2119");
+      ctx.fillStyle=lg;ctx.beginPath();ctx.roundRect(-38,-17,76,24,12);ctx.fill();
+      ctx.strokeStyle="rgba(35,22,14,.55)";for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-34,-11+i*5);ctx.bezierCurveTo(-10,-14+i*5,12,-8+i*5,34,-11+i*5);ctx.stroke()}
+      ctx.fillStyle="#c9a876";ctx.beginPath();ctx.ellipse(38,-5,9,12,0,0,7);ctx.fill();
+      ctx.strokeStyle="#7a5a3d";[7,4.5,2].forEach(r=>{ctx.beginPath();ctx.ellipse(38,-5,r,r*1.35,0,0,7);ctx.stroke()});
+      ctx.fillStyle="rgba(95,200,110,.66)";ctx.beginPath();ctx.ellipse(-16,-17,19,5,-0.08,0,7);ctx.fill();ctx.restore();
+    }else{ // 草叢與小灌木
+      leafCluster(0,-13,27,S.chapter===2?"rgba(20,72,60,.96)":"rgba(31,111,67,.96)",0.96,idx*13+7);
+      for(let i=-4;i<=4;i++){ctx.strokeStyle="rgba(130,230,150,.88)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(i*5,5);ctx.quadraticCurveTo(i*7,-12,i*10,-24+Math.abs(i)*2+Math.sin(t*2+idx+i)*2);ctx.stroke()}
+    }
+    ctx.restore();
+  }
+  // 章節水光：溪流反光／苔蘚濕光／夜林螢光草
+  ctx.save();ctx.globalCompositeOperation="screen";
+  for(let i=0;i<6;i++){const x=(seeded(i*31)*W+t*(12+i*2))%(W+80)-40,y=gy+34+seeded(i*17)*Math.max(28,H*0.10);
+    ctx.globalAlpha=0.10+0.16*Math.abs(Math.sin(t*2+i));ctx.strokeStyle=S.chapter===2?"#b8f7d4":"#fff0b8";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-18,y);ctx.quadraticCurveTo(x,y-4,x+18,y);ctx.stroke()}
+  ctx.restore();ctx.restore();
+}
+function drawNamePlaque(x,y,label,accent){
+  ctx.save();ctx.font="800 12px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+  const tw=ctx.measureText(label).width+26;
+  ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+  const g=ctx.createLinearGradient(x,y-12,x,y+12);g.addColorStop(0,"rgba(20,58,38,.94)");g.addColorStop(1,"rgba(5,24,16,.94)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x-tw/2,y-12,tw,24,12);ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle=accent||"rgba(255,220,150,.82)";ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.16)";ctx.beginPath();ctx.roundRect(x-tw/2+3,y-9,tw-6,7,4);ctx.fill();
+  ctx.fillStyle="#ffeec2";ctx.fillText(label,x,y+4);ctx.restore();
+}
+function drawLandmark(lm,i,sx,done){
+  const gy=groundY()+42,pulse=0.5+0.5*Math.sin(S.time*3+i*1.7),h=132+(i%3)*12,w=58+(i%2)*8;
+  ctx.save();ctx.globalAlpha=done?0.62:1;
+  // 光束、地面符文圈與接觸影
+  const beam=ctx.createLinearGradient(0,gy-h-58,0,gy);beam.addColorStop(0,"rgba(255,240,190,0)");beam.addColorStop(1,`rgba(255,226,150,${done?0.05:0.20+0.10*pulse})`);
+  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(sx-10,gy-h-52);ctx.lineTo(sx+10,gy-h-52);ctx.lineTo(sx+34,gy);ctx.lineTo(sx-34,gy);ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.ellipse(sx,gy+8,w*0.95,13,0,0,7);ctx.fill();
+  ctx.strokeStyle=done?"rgba(149,213,178,.55)":`rgba(255,220,150,${0.45+0.35*pulse})`;ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(sx,gy+6,w*0.82,12,0,0,7);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(sx,gy+6,w*0.58,8,0,0,7);ctx.stroke();
+  // 不規則石碑本體：三種剪影、切面、裂紋、苔蘚、藤蔓
+  const top=gy-h,lean=(i%3-1)*5;
+  const pts=[[sx-w/2,gy],[sx-w/2+4,top+28],[sx-w*0.28+lean,top+4],[sx+lean,top-8],[sx+w*0.34+lean,top+8],[sx+w/2-3,top+34],[sx+w/2,gy]];
+  const sg=ctx.createLinearGradient(sx-w/2,top,sx+w/2,gy);
+  sg.addColorStop(0,done?"#7d9688":"#9db3a4");sg.addColorStop(0.45,"#526d5f");sg.addColorStop(1,"#20392d");
+  ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=16;ctx.shadowOffsetY=7;poly(pts,sg,"rgba(255,238,190,.55)",1.6);
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  poly([[sx+lean,top-8],[sx+w*0.34+lean,top+8],[sx+w/2-3,top+34],[sx+w/2,gy],[sx+8,gy]],"rgba(5,24,18,.30)");
+  poly([[sx-w/2+4,top+28],[sx-w*0.28+lean,top+4],[sx+lean,top-8],[sx-4,gy],[sx-w/2,gy]],"rgba(255,255,240,.13)");
+  ctx.strokeStyle="rgba(20,38,30,.55)";ctx.lineWidth=1.4;
+  [[-16,34,-5,66,-13,98],[15,42,7,72,17,104],[0,24,-3,52,5,82]].forEach(c=>{ctx.beginPath();ctx.moveTo(sx+c[0]+lean,top+c[1]);ctx.lineTo(sx+c[2],top+c[3]);ctx.lineTo(sx+c[4],top+c[5]);ctx.stroke()});
+  for(let j=0;j<12;j++){const mx=sx+(seeded(i*100+j)-0.5)*w*0.78,my=top+18+seeded(i*200+j)*(h-34);
+    ctx.fillStyle="rgba(95,200,110,.48)";ctx.beginPath();ctx.ellipse(mx,my,4+seeded(j+i)*9,2.5+seeded(j*3+i)*5,seeded(j)*3,0,7);ctx.fill()}
+  ctx.strokeStyle="rgba(74,170,96,.78)";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(sx-w/2+3,gy-8);
+  ctx.bezierCurveTo(sx-w/2-8,gy-h*0.42,sx-w*0.22,gy-h*0.58,sx-w*0.30+lean,top+18);ctx.stroke();
+  for(let j=0;j<6;j++){ctx.fillStyle="rgba(116,220,140,.82)";ctx.beginPath();ctx.ellipse(sx-w/2-3+Math.sin(j*2)*5,gy-18-j*h*0.13,7,3.4,j*0.7,0,7);ctx.fill()}
+  // 發光核心：菱形水晶＋符文環＋粒子
+  const cy=top+48;
+  ctx.save();ctx.translate(sx+lean*0.4,cy);ctx.rotate(Math.sin(S.time*1.6+i)*0.08);
+  ctx.shadowColor=done?"#95d5b2":"#ffe66d";ctx.shadowBlur=done?8:24+12*pulse;
+  poly([[0,-24],[-15,-4],[0,26],[15,-4]],done?"rgba(149,213,178,.92)":"rgba(255,224,138,.96)","rgba(255,255,240,.95)",1.6);
+  poly([[0,-24],[15,-4],[0,8]],"rgba(255,255,255,.55)");ctx.restore();
+  ctx.strokeStyle=done?"rgba(149,213,178,.65)":`rgba(255,233,168,${0.55+0.35*pulse})`;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.ellipse(sx+lean*0.4,cy,30+3*pulse,12+2*pulse,Math.sin(S.time+i)*0.12,0,7);ctx.stroke();
+  for(let j=0;j<6;j++){const a=S.time*1.8+j*1.047+i;ctx.fillStyle="rgba(255,240,190,.9)";ctx.beginPath();ctx.arc(sx+Math.cos(a)*34,cy+Math.sin(a)*18,2.2,0,7);ctx.fill()}
+  // 基座碎石與草
+  [[-34,2,18],[-18,7,13],[24,5,20],[39,8,12]].forEach(r=>{poly([[sx+r[0]-r[2]/2,gy+r[1]],[sx+r[0],gy+r[1]-r[2]*0.62],[sx+r[0]+r[2]/2,gy+r[1]]],"#42584c","rgba(220,255,230,.24)",1)});
+  drawNamePlaque(sx,gy+28,lm[0],done?"rgba(149,213,178,.8)":"rgba(255,220,150,.9)");
+  ctx.restore();
+}
+
+
+/* V41 圖層快取：小山巨木／地面物件／前景枝葉預繪成圖層，移動時以視差貼圖，
+   每 192px 或約 0.33 秒更新一次動態，避免逐幀重畫數百個物件拖慢手機。 */
+const layerCache={};
+function drawCachedLayer(name,factor,drawFn){
+  const bucketSize=192,bucket=Math.round((S.cam||0)/bucketSize);
+  const key=[name,S.chapter,W,H,DPR,bucket,Math.floor(S.time*2)].join("-");
+  let item=layerCache[name];
+  if(!item||item.key!==key){
+    const c=document.createElement("canvas");c.width=(W+320)*DPR;c.height=H*DPR;
+    const off=c.getContext("2d");off.setTransform(DPR,0,0,DPR,0,0);
+    const mainCtx=ctx,mainW=W,mainCam=S.cam;
+    ctx=off;W=mainW+320;S.cam=bucket*bucketSize;
+    try{drawFn(S.time)}finally{ctx=mainCtx;W=mainW;S.cam=mainCam}
+    item={key,canvas:c};layerCache[name]=item;
+  }
+  const offset=clamp(((S.cam||0)-bucket*bucketSize)*factor,-150,150);
+  ctx.drawImage(item.canvas,(160+offset)*DPR,0,W*DPR,H*DPR,0,0,W,H);
+}
 function drawBackground(){
   const ch=CHAPTERS[S.chapter],t=S.time;
   const key=S.mode==="menu"?"menu":(S.chapter===1?"moss":"bg"+S.chapter);
@@ -344,11 +610,7 @@ function drawBackground(){
     const push=1+clamp(Math.hypot(S.vx,S.vy)/2600,0,0.16)+(S.mode==="play"?0.04:0);
     const pw=(W+140)*push,ph=(H+80)*push;
     drawPhotoCover(PHOTOS[key],par-(pw-W)/2,-(ph-H)/2+Math.sin(t*0.6)*4,pw,ph,S.chapter===2?0.42:0.5);
-    // 中景樹影層：與玩家反向移動，製造真的走進森林的深度
-    ctx.save();ctx.fillStyle="rgba(8,34,20,.34)";
-    for(let i=0;i<7;i++){const tx=((i*W/6 - (S.cam||0)*0.38)%(W+220)+(W+220))%(W+220)-110;
-      ctx.fillRect(tx-9,H*0.18,18,H*0.62);ctx.beginPath();ctx.arc(tx,H*0.16,54+(i%3)*16,0,7);ctx.fill()}
-    ctx.restore();
+    drawCachedLayer("landscape",0.16,drawPremiumLandscape); // V41 小山＋巨木多層視差（快取圖層）
     // 霧氣帶：緩慢橫移的半透明霧層
     ctx.save();for(let i=0;i<3;i++){const fy=H*(0.34+i*0.18),fx=((t*(9+i*5)+i*W*0.4)%(W*1.6))-W*0.3;
       const fg=ctx.createRadialGradient(fx,fy,10,fx,fy,W*0.42);
@@ -363,9 +625,11 @@ function drawBackground(){
     if(S.chapter<2){ctx.save();ctx.globalAlpha=0.14+0.05*Math.sin(t*0.8);ctx.fillStyle="#fff7cc";for(let i=0;i<3;i++){ctx.beginPath();const bx=W*(0.24+i*0.26)+Math.sin(t*0.25+i)*12;ctx.moveTo(bx,0);ctx.lineTo(bx+54,0);ctx.lineTo(bx+150,H*0.78);ctx.lineTo(bx+28,H*0.78);ctx.fill()}ctx.restore()}
   }else{
     const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,ch.sky[0]);g.addColorStop(1,ch.ground);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    drawCachedLayer("landscape",0.16,drawPremiumLandscape);
   }
   // 地面光暈小徑（不遮照片）
   ctx.fillStyle="rgba(255,230,160,.14)";ctx.beginPath();ctx.ellipse(W/2,groundY()+56,W*0.6,42,0,0,7);ctx.fill();
+  drawCachedLayer("ground",0.92,drawGroundDetails); // V41 石板路／蕨葉／野花／菇／岩石／倒木
   // 螢火蟲/蝴蝶光點
   for(let i=0;i<(S.chapter===2?30:8);i++){const x=(i*173+t*(13+i%3*6))%(W+60)-30,y=H*0.3+Math.sin(t*1.6+i*1.9)*72+(i%4)*36;
     const a=S.chapter===2?0.3+0.7*Math.abs(Math.sin(t*2.1+i)):0.5;
@@ -501,29 +765,81 @@ function drawExplorer(x,y,s,walk,face){
 }
 function drawNPC(x,y,s,t){
   const ch=CHAPTERS[S.chapter],bob=Math.sin(t*2.2)*5*s;
-  ctx.save();ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.ellipse(x,y+6,86*s,13*s,0,0,7);ctx.fill();ctx.restore();
-  // 金色光柱
-  ctx.save();ctx.globalAlpha=0.20+0.10*Math.sin(t*3);ctx.fillStyle=ch.accent;
-  ctx.beginPath();ctx.moveTo(x-16*s,y-238*s);ctx.lineTo(x+16*s,y-238*s);ctx.lineTo(x+52*s,y);ctx.lineTo(x-52*s,y);ctx.fill();ctx.restore();
-  const key="npc"+S.chapter,r=74*s,cy=y-96*s+bob;
+  // 守護者祭壇：石階、板根、苔蘚、符文圈
   ctx.save();
-  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=26;ctx.shadowOffsetY=10;
-  ctx.beginPath();ctx.arc(x,cy,r+7*s,0,7);ctx.fillStyle="rgba(8,32,20,.92)";ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.42)";ctx.beginPath();ctx.ellipse(x,y+9*s,112*s,17*s,0,0,7);ctx.fill();
+  [[-92,8,184,15],[-74,20,148,13],[-54,31,108,11]].forEach((st,i)=>{
+    const g=ctx.createLinearGradient(x,y+st[1]*s,x,y+(st[1]+st[3])*s);
+    g.addColorStop(0,i?"#5d7768":"#7d9688");g.addColorStop(1,"#1d3529");
+    ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x+st[0]*s,y+st[1]*s,st[2]*s,st[3]*s,7*s);ctx.fill();
+    ctx.strokeStyle="rgba(255,238,190,.38)";ctx.lineWidth=1.2*s;ctx.stroke()});
+  ctx.strokeStyle=`rgba(255,220,150,${0.42+0.28*Math.sin(t*3)})`;ctx.lineWidth=2*s;
+  ctx.beginPath();ctx.ellipse(x,y+10*s,96*s,16*s,0,0,7);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x,y+10*s,68*s,11*s,0,0,7);ctx.stroke();
+  for(let i=0;i<10;i++){const a=i/10*6.283+t*0.35;ctx.fillStyle="rgba(255,240,190,.9)";
+    ctx.beginPath();ctx.arc(x+Math.cos(a)*82*s,y+10*s+Math.sin(a)*13*s,2.4*s,0,7);ctx.fill()}
+  // 兩側小巨木根與發光菇
+  [-1,1].forEach(d=>{
+    const rg=ctx.createLinearGradient(x+d*58*s,y-70*s,x+d*112*s,y+16*s);
+    rg.addColorStop(0,"#6b4a2f");rg.addColorStop(1,"#1d2b20");
+    poly([[x+d*48*s,y-58*s],[x+d*112*s,y+14*s],[x+d*76*s,y+16*s],[x+d*58*s,y-26*s]],rg,"rgba(255,226,170,.22)",1.2*s);
+    [[88,-2,13],[104,7,9]].forEach(m=>{ctx.fillStyle="#e8dcc4";ctx.beginPath();ctx.ellipse(x+d*m[0]*s,y+m[1]*s,4*s,8*s,0,0,7);ctx.fill();
+      ctx.fillStyle=S.chapter===2?"#7cc7ff":"#ffb4a2";
+      ctx.beginPath();ctx.ellipse(x+d*m[0]*s,y+(m[1]-7)*s,m[2]*s,m[2]*0.55*s,0,Math.PI,0);ctx.fill();ctx.shadowBlur=0});
+  });
+  // 體積光柱與上升粒子
+  const beam=ctx.createLinearGradient(0,y-286*s,0,y+12*s);
+  beam.addColorStop(0,"rgba(255,240,190,0)");beam.addColorStop(0.55,`rgba(255,230,150,${0.10+0.05*Math.sin(t*3)})`);beam.addColorStop(1,"rgba(255,230,150,.24)");
+  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x-22*s,y-286*s);ctx.lineTo(x+22*s,y-286*s);ctx.lineTo(x+76*s,y+12*s);ctx.lineTo(x-76*s,y+12*s);ctx.closePath();ctx.fill();
+  for(let i=0;i<16;i++){const f=((t*0.13+i/16)%1),px=x+Math.sin(i*2.7+t*1.8)*(26+f*42)*s,py=y+8*s-f*272*s;
+    ctx.globalAlpha=0.25+0.65*(1-f);ctx.fillStyle="#fff0b8";
+    ctx.beginPath();ctx.arc(px,py,(1.8+seeded(i*7)*2.4)*s,0,7);ctx.fill()}
+  ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.restore();
+
+  const key="npc"+S.chapter,r=74*s,cy=y-104*s+bob;
+  // 背後光環、旋轉符文環、葉冠
+  ctx.save();
+  const aura=ctx.createRadialGradient(x,cy,8,x,cy,r*1.75);
+  aura.addColorStop(0,"rgba(255,240,190,.42)");aura.addColorStop(0.55,"rgba(255,209,102,.16)");aura.addColorStop(1,"rgba(255,209,102,0)");
+  ctx.fillStyle=aura;ctx.beginPath();ctx.arc(x,cy,r*1.75,0,7);ctx.fill();
+  for(let ring=0;ring<2;ring++){ctx.strokeStyle=ring?"rgba(149,213,178,.55)":"rgba(255,220,150,.72)";ctx.lineWidth=(ring?1.6:2.4)*s;
+    ctx.setLineDash([10*s,8*s]);ctx.lineDashOffset=(ring?-1:1)*t*18*s;
+    ctx.beginPath();ctx.ellipse(x,cy,(r+18+ring*13)*s,(r+10+ring*9)*s,ring?-0.10:0.08,0,7);ctx.stroke()}
+  ctx.setLineDash([]);
+  for(let i=0;i<11;i++){const a=Math.PI*(1.08+i*0.084),lx=x+Math.cos(a)*(r+13*s),ly=cy+Math.sin(a)*(r+13*s);
+    ctx.save();ctx.translate(lx,ly);ctx.rotate(a+Math.PI/2);
+    const lg=ctx.createLinearGradient(-16*s,0,16*s,0);lg.addColorStop(0,"#95d5b2");lg.addColorStop(1,"#2d8a57");
+    ctx.fillStyle=lg;ctx.beginPath();ctx.ellipse(0,0,17*s,6.5*s,0,0,7);ctx.fill();ctx.restore()}
+  ctx.restore();
+  // 真實照片圓框：多層金屬框、寶石、玻璃反光
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.58)";ctx.shadowBlur=28*s;ctx.shadowOffsetY=11*s;
+  const frame=ctx.createLinearGradient(x-r,cy-r,x+r,cy+r);
+  frame.addColorStop(0,"#fff0b8");frame.addColorStop(0.35,"#d9a441");frame.addColorStop(0.62,"#7a4a12");frame.addColorStop(1,"#ffe9a8");
+  ctx.beginPath();ctx.arc(x,cy,r+10*s,0,7);ctx.fillStyle=frame;ctx.fill();
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  ctx.beginPath();ctx.arc(x,cy,r+4*s,0,7);ctx.fillStyle="rgba(8,32,20,.96)";ctx.fill();
   ctx.beginPath();ctx.arc(x,cy,r,0,7);ctx.clip();
   if(photoReady(key))drawPhotoCover(PHOTOS[key],x-r,cy-r,r*2,r*2,0.45);
   else{ctx.fillStyle=ch.mid;ctx.fillRect(x-r,cy-r,r*2,r*2);ctx.font=`800 ${64*s}px sans-serif`;ctx.textAlign="center";ctx.fillStyle="#fff3b0";ctx.fillText(ch.npc[0],x,cy+22*s)}
-  const vg=ctx.createLinearGradient(0,cy-r,0,cy+r);vg.addColorStop(0,"rgba(255,255,255,.10)");vg.addColorStop(0.7,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.28)");
+  const vg=ctx.createLinearGradient(0,cy-r,0,cy+r);vg.addColorStop(0,"rgba(255,255,255,.16)");vg.addColorStop(0.42,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.30)");
   ctx.fillStyle=vg;ctx.fillRect(x-r,cy-r,r*2,r*2);
+  ctx.save();ctx.translate(x-r*0.38,cy-r*0.48);ctx.rotate(-0.55);
+  const gl=ctx.createLinearGradient(-r*0.5,0,r*0.5,0);gl.addColorStop(0,"rgba(255,255,255,0)");gl.addColorStop(0.5,"rgba(255,255,255,.28)");gl.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=gl;ctx.fillRect(-r*0.55,-r*0.22,r*1.1,r*0.44);ctx.restore();
   ctx.restore();
-  ctx.save();ctx.beginPath();ctx.arc(x,cy,r+3*s,0,7);ctx.strokeStyle="rgba(255,209,102,.95)";ctx.lineWidth=3*s;ctx.stroke();
-  ctx.beginPath();ctx.arc(x,cy,r+9*s,0,7);ctx.strokeStyle="rgba(255,243,176,.35)";ctx.lineWidth=1.6*s;ctx.stroke();ctx.restore();
-  ctx.font="800 15px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
-  const nm=ch.npc,nw=ctx.measureText(nm).width+28;
-  ctx.fillStyle="rgba(6,26,16,.88)";ctx.beginPath();ctx.roundRect(x-nw/2,cy-r-42*s,nw,32,16);ctx.fill();
-  ctx.strokeStyle="rgba(255,209,102,.9)";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle="#fff3b0";ctx.fillText(nm,x,cy-r-42*s+21);
+  ctx.save();
+  ctx.beginPath();ctx.arc(x,cy,r+10*s,0,7);ctx.strokeStyle="rgba(255,246,210,.92)";ctx.lineWidth=2*s;ctx.stroke();
+  ctx.beginPath();ctx.arc(x,cy,r+16*s,0,7);ctx.strokeStyle="rgba(255,220,150,.34)";ctx.lineWidth=1.5*s;ctx.stroke();
+  // 四方寶石
+  [[0,-1,"#7ee8c7"],[1,0,"#ffd166"],[0,1,"#95d5b2"],[-1,0,"#7cc7ff"]].forEach(g=>{
+    const gx=x+g[0]*(r+10*s),gy=cy+g[1]*(r+10*s);
+    ctx.save();ctx.translate(gx,gy);ctx.rotate(Math.PI/4);
+    ctx.fillStyle=g[2];ctx.fillRect(-6*s,-6*s,12*s,12*s);ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.2*s;ctx.strokeRect(-6*s,-6*s,12*s,12*s);ctx.restore()});
+  ctx.restore();
+  drawNamePlaque(x,cy-r-34*s,ch.npc,"rgba(255,220,150,.95)");
 }
+
 function drawSeeds(t){S.seedItems.forEach(sd=>{if(sd.taken)return;const sx=screenX(sd.x);if(sx<-110||sx>W+110)return;
   const y=groundY()-sd.dy+Math.sin(t*2.6+sd.ph)*8,pulse=0.5+0.5*Math.sin(t*3.4+sd.ph);
   ctx.save();
@@ -567,6 +883,9 @@ function drawSeeds(t){S.seedItems.forEach(sd=>{if(sd.taken)return;const sx=scree
   const tw=Math.max(0,Math.sin(t*2.2+sd.ph*2));
   if(tw>0.72){ctx.save();ctx.globalAlpha=(tw-0.72)/0.28;ctx.strokeStyle="#fff6d8";ctx.lineWidth=2;ctx.shadowColor="#ffe9a8";ctx.shadowBlur=12;
     const L=20;ctx.beginPath();ctx.moveTo(sx-L,y-6);ctx.lineTo(sx+L,y-6);ctx.moveTo(sx,y-6-L);ctx.lineTo(sx,y-6+L);ctx.stroke();ctx.restore()}
+  // V41 光種子符文環
+  ctx.save();ctx.strokeStyle=`rgba(255,226,150,${0.42+0.34*pulse})`;ctx.lineWidth=1.8;ctx.setLineDash([7,6]);ctx.lineDashOffset=-t*16;
+  ctx.beginPath();ctx.ellipse(sx,y+2,38+4*pulse,15+2*pulse,Math.sin(t*1.7+sd.ph)*0.10,0,7);ctx.stroke();ctx.restore();
   // 名牌
   ctx.font="800 12px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
   const tw2=ctx.measureText("光種子").width+20;
@@ -590,45 +909,94 @@ function drawFirstPerson(t){
   ctx.fillStyle="rgba(8,32,20,.78)";ctx.beginPath();ctx.roundRect(W/2-tw/2,H*0.16,tw,34,17);ctx.fill();
   ctx.strokeStyle="rgba(255,209,102,.8)";ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle="#fff3b0";ctx.textAlign="center";ctx.fillText(label,W/2,H*0.16+22);
-  // 底部小手（縮小、只在角落，不擋中央）
+  // V41 第一視角：精緻袖口、手指與黃銅提燈（角落呈現，不擋中央）
   const swing=Math.sin(S.walk)*10;
-  ctx.fillStyle="#e76f51";ctx.beginPath();ctx.ellipse(W*0.06,H+26+swing,34,58,0.45,0,7);ctx.ellipse(W*0.94,H+26-swing,34,58,-0.45,0,7);ctx.fill();
-  ctx.fillStyle="#ffd6a5";ctx.beginPath();ctx.ellipse(W*0.1,H-22+swing,19,14,0.45,0,7);ctx.ellipse(W*0.9,H-22-swing,19,14,-0.45,0,7);ctx.fill();
+  [[0.055,swing,1],[0.945,-swing,-1]].forEach(hand=>{
+    const hx=W*hand[0],hy=H+24+hand[1],d=hand[2];
+    const sg=ctx.createLinearGradient(hx-42,hy-70,hx+42,hy+50);
+    sg.addColorStop(0,"#2a9d8f");sg.addColorStop(0.55,"#14532d");sg.addColorStop(1,"#081c15");
+    ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(hx,hy,40,66,d*0.42,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,209,102,.9)";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(hx+d*10,hy-42,30,15,d*0.42,0,7);ctx.stroke();
+    ctx.fillStyle="#f2c9a0";ctx.beginPath();ctx.ellipse(hx+d*22,hy-52,21,16,d*0.42,0,7);ctx.fill();
+    ctx.strokeStyle="#d99a6c";ctx.lineWidth=5;ctx.lineCap="round";
+    for(let f=0;f<4;f++){ctx.beginPath();ctx.moveTo(hx+d*(12+f*7),hy-60);ctx.quadraticCurveTo(hx+d*(24+f*6),hy-72,hx+d*(34+f*4),hy-62+f*3);ctx.stroke()}
+  });
+  // 右下黃銅提燈
+  ctx.save();ctx.translate(W*0.90,H-92-swing*0.55);ctx.rotate(Math.sin(t*2.1)*0.06);
+  const lg=ctx.createRadialGradient(0,8,2,0,8,54);lg.addColorStop(0,"rgba(255,252,220,.98)");lg.addColorStop(0.45,"rgba(255,209,102,.92)");lg.addColorStop(1,"rgba(160,90,30,.88)");
+  ctx.fillStyle=lg;ctx.shadowColor="#ffd166";ctx.shadowBlur=34;ctx.beginPath();ctx.ellipse(0,10,27,36,0,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle="#6b4a2f";ctx.lineWidth=3;[-16,0,16].forEach(x=>{ctx.beginPath();ctx.ellipse(x*0.45,10,Math.max(5,21-Math.abs(x)),35,0,0,7);ctx.stroke()});
+  ctx.fillStyle="#4a3728";ctx.beginPath();ctx.roundRect(-19,-31,38,10,5);ctx.roundRect(-16,42,32,9,4);ctx.fill();
+  ctx.strokeStyle="#4a3728";ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(0,-38,15,Math.PI,0);ctx.stroke();ctx.restore();
   ctx.restore();
 }
-function drawForeground(t){
-  // 前景枝葉掠過：近景層移動最快，走動時像真的撥開枝葉闖進森林
+function drawForegroundMoving(t){
+  // V41 前景：細緻枝條、葉片、藤蔓與蕨草，近景掠過但不遮住玩法
   ctx.save();
-  const near=-((S.cam||0)*0.72%(W+260));
-  ctx.fillStyle="rgba(5,24,14,.94)";
-  for(let i=0;i<9;i++){const lx=((i*W/7+near)%(W+260)+(W+260))%(W+260)-130;
-    const sway=Math.sin(t*1.8+i*1.7)*9;
-    ctx.beginPath();ctx.ellipse(lx+sway,-26,86,54,0.5,0,7);ctx.ellipse(lx+52+sway,-8,64,42,-0.4,0,7);ctx.fill();
-    ctx.beginPath();ctx.ellipse(lx-sway,H+30,96,58,-0.5,0,7);ctx.fill()}
-  ctx.restore();
-  ctx.save();
-  ctx.fillStyle="rgba(6,26,16,.9)";
-  ctx.beginPath();ctx.moveTo(0,H);
-  for(let x=0;x<=W;x+=26){const sway=Math.sin(t*1.6+x*0.05)*5;ctx.lineTo(x+sway,H-26-((x*37)%44));ctx.lineTo(x+13,H-8)}
-  ctx.lineTo(W,H);ctx.fill();
-  [[-18,1],[W+18,-1]].forEach(([x])=>{ctx.fillStyle="rgba(10,34,20,.92)";ctx.fillRect(x-26,0,52,H);
-    ctx.fillStyle="rgba(20,60,36,.95)";for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x+(i%2?26:-26),60+i*130,44,0,7);ctx.fill()}});
+  const near=-((S.cam||0)*0.72%(W+320));
+  for(let i=0;i<3;i++){
+    const lx=((i*W/5.5+near)%(W+320)+(W+320))%(W+320)-160;
+    const sway=Math.sin(t*1.7+i*1.9)*8,top=i%2===0;
+    ctx.save();ctx.translate(lx+sway,top?-18:H+20);ctx.rotate((i%3-1)*0.16+(top?0:Math.PI));
+    // 主枝
+    ctx.strokeStyle="rgba(18,34,24,.96)";ctx.lineWidth=13;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-120,0);ctx.quadraticCurveTo(-20,26,118,4);ctx.stroke();
+    ctx.strokeStyle="rgba(92,64,42,.72)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-112,-3);ctx.quadraticCurveTo(-18,20,108,0);ctx.stroke();
+    // 葉簇與垂藤
+    leafCluster(-72,22,54,"rgba(10,48,30,.97)",0.97,i*31+3);
+    leafCluster(8,30,66,"rgba(13,58,36,.97)",0.98,i*43+7);
+    leafCluster(82,20,50,"rgba(10,48,30,.97)",0.96,i*53+11);
+    for(let v=0;v<3;v++){const vx=-54+v*58,vl=54+seeded(i*10+v)*46;
+      ctx.strokeStyle="rgba(70,160,96,.66)";ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(vx,28);ctx.quadraticCurveTo(vx+Math.sin(t*1.8+i+v)*9,28+vl*0.55,vx+Math.sin(t*1.4+i+v)*13,28+vl);ctx.stroke();
+      for(let j=1;j<5;j++){ctx.fillStyle="rgba(116,220,140,.72)";ctx.beginPath();ctx.ellipse(vx+Math.sin(j+i+v)*6,28+vl*j/5,7,3.2,j*0.7,0,7);ctx.fill()}}
+    ctx.restore();
+  }
+  // 底部蕨草層：逐片葉形與草尖，隨風擺動
+  const spacing=82,off=-(((S.cam||0)*1.02)%spacing),start=Math.floor((S.cam||0)*1.02/spacing);
+  for(let k=-1;k<W/spacing+2;k++){const idx=start+k,x=off+k*spacing,y=H+8;
+    ctx.save();ctx.translate(x,y);
+    for(let i=-3;i<=3;i++){const hh=34+seeded(idx*7+i)*30,lean=i*7+Math.sin(t*2+idx+i)*4;
+      ctx.strokeStyle=i%2?"rgba(16,72,42,.96)":"rgba(35,116,66,.96)";ctx.lineWidth=3.2;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(i*5,0);ctx.quadraticCurveTo(i*7+lean*0.4,-hh*0.55,i*9+lean,-hh);ctx.stroke();
+      for(let j=1;j<5;j++){ctx.fillStyle="rgba(82,190,110,.72)";
+        ctx.beginPath();ctx.ellipse(i*7+lean*j/5+(j%2?6:-6),-hh*j/5,7,2.8,(j%2?0.55:-0.55),0,7);ctx.fill()}}
+    ctx.restore();
+  }
   ctx.restore();
 }
+function drawForegroundFrame(t){
+  ctx.save();
+  // 左右巨木邊框：樹幹紋理、板根與苔蘚，製造闖入森林的框景
+  [[-24,1],[W+24,-1]].forEach((side,si)=>{
+    const x=side[0],d=side[1];
+    const g=ctx.createLinearGradient(x-34,0,x+34,0);
+    g.addColorStop(0,"rgba(8,24,16,.98)");g.addColorStop(0.55,"rgba(62,44,30,.98)");g.addColorStop(1,"rgba(8,24,16,.98)");
+    ctx.fillStyle=g;ctx.beginPath();
+    ctx.moveTo(x-34,H);ctx.bezierCurveTo(x-26,H*0.66,x-18,H*0.34,x-12,0);
+    ctx.lineTo(x+22,0);ctx.bezierCurveTo(x+28,H*0.36,x+34,H*0.70,x+48*d,H);ctx.closePath();ctx.fill();
+    for(let i=0;i<9;i++){ctx.strokeStyle=i%2?"rgba(20,12,8,.5)":"rgba(255,226,170,.18)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(x-24+i*6,H);ctx.bezierCurveTo(x-18+i*5,H*0.66,x-10+i*4,H*0.34,x-6+i*3,0);ctx.stroke()}
+    for(let i=0;i<8;i++){const my=H*(0.14+i*0.11),mx=x+(seeded(si*40+i)-0.5)*38;
+      ctx.fillStyle="rgba(95,200,110,.42)";ctx.beginPath();ctx.ellipse(mx,my,12+seeded(i+si)*12,5+seeded(i*3+si)*6,seeded(i)*3,0,7);ctx.fill()}
+    leafCluster(x+d*28,54,58,"rgba(10,48,30,.97)",0.97,si*71+5);
+    leafCluster(x+d*20,H-58,52,"rgba(10,48,30,.97)",0.96,si*83+9);
+  });
+  ctx.restore();
+}
+
+function drawForeground(t){drawCachedLayer("foreground",0.82,drawForegroundMoving);drawForegroundFrame(t)}
 function drawScene(){
   ctx.clearRect(0,0,W,H);drawBackground();
   if(S.mode==="menu"||S.mode==="ending"){drawExplorer(W*0.3,groundY()+34,1.15*viewScale()/clamp(W/760,0.60,1),S.time*5,1);drawNPC(W*0.72,groundY()+30,1.05*viewScale()/clamp(W/760,0.60,1),S.time);return}
   // 環境引導：地面光點小徑指向守護者（不用文字箭頭也知道往哪走）
   // 探索點：發光石碑散布大地圖，走近解鎖小知識+10分
-  LANDMARKS.forEach((lm,i)=>{const sx=screenX(landmarkX(i));if(sx<-90||sx>W+90)return;const done=S.visited[S.chapter+"-"+i];
-    ctx.save();ctx.globalAlpha=done?0.45:0.9;ctx.fillStyle="rgba(20,50,34,.92)";ctx.strokeStyle=done?"rgba(160,200,170,.7)":"rgba(255,209,102,.95)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.roundRect(sx-26,groundY()-64,52,104,14);ctx.fill();ctx.stroke();
-    ctx.fillStyle=done?"#b7e4c7":"#ffe9a8";ctx.shadowColor="#ffe66d";ctx.shadowBlur=done?0:14;
-    ctx.beginPath();ctx.arc(sx,groundY()-34,9+Math.sin(S.time*3+i)*1.6,0,7);ctx.fill();ctx.shadowBlur=0;
-    ctx.font="800 12px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff3b0";ctx.fillText(lm[0],sx,groundY()+58);ctx.restore()});
-  ctx.save();for(let i=1;i<=7;i++){const f=i/8,gx=screenX(S.px+(npcX()-S.px)*f),gy=groundY()+52+Math.sin(S.time*3+i)*4;
-    ctx.globalAlpha=0.25+0.55*Math.abs(Math.sin(S.time*2.4-i*0.7));ctx.fillStyle="#ffe9a8";
-    ctx.shadowColor="#ffe66d";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(gx,gy,4.5,0,7);ctx.fill()}
+  LANDMARKS.forEach((lm,i)=>{const sx=screenX(landmarkX(i));if(sx<-150||sx>W+150)return;drawLandmark(lm,i,sx,S.visited[S.chapter+"-"+i])});
+  ctx.save();for(let i=1;i<=9;i++){const f=i/10,gx=screenX(S.px+(npcX()-S.px)*f),gy=groundY()+54+Math.sin(S.time*3+i)*3;
+    const a=0.28+0.62*Math.abs(Math.sin(S.time*2.4-i*0.7));
+    ctx.globalAlpha=a;ctx.fillStyle="rgba(70,90,78,.82)";ctx.beginPath();ctx.ellipse(gx,gy+3,17,6,0,0,7);ctx.fill();
+    ctx.fillStyle="#ffe9a8";ctx.shadowColor="#ffe66d";ctx.shadowBlur=14;
+    poly([[gx,gy-11],[gx-6,gy-1],[gx,gy+5],[gx+6,gy-1]],"#ffe9a8","rgba(255,255,255,.85)",1);ctx.shadowBlur=0}
   ctx.restore();
   drawInteractables();drawResidents();drawSeeds(S.time);
   const dist=Math.abs(npcX()-S.px);
@@ -903,7 +1271,7 @@ function useHint(){
 function showInfo(kind){
   const data={
    how:["玩法與教學目標","教學目標（國中自然）：理解森林溪流、巨木苔蘚與螢火蟲棲地的生態關係，練習情境推理與證據判斷。<br>學習方式：走近動物守護者答題（每位2題共6題），答錯看解說、可用松鼠提示，錯題在結局複習。<br>移動：手機左手按住左半畫面拖曳搖桿（推到底自動衝刺），右手按衝刺鈕；電腦方向鍵／WASD 移動，空白鍵（或 Shift）衝刺。<br>碰到動物出題：走近守護者並停留一下，題目就會出現。每位守護者 2 題，共 6 題。<br>視角：右上角切換第一／第三視角（鍵盤 V）。<br>收集光種子 +20 分並回復體力；答對 +100，答錯 -30，連擊有加分。<br>開放探索：靠近發光物件或森林居民按「互動」（電腦 E 鍵），完成觀察、分類、配對、節奏與情境抉擇小遊戲，獲得經驗值、圖鑑卡與背包道具；按 Q 或「任務」看支線進度。傳送石可快速往返地圖兩端。<br>松鼠跳跳三階段提示合計 -20 分。<br>答對 4 題以上成功結局，結局可下載證書。"],
-   map:["地圖（V37 大地圖）","第一章 溪流森林 — 台灣藍鵲博士<br>第二章 巨木苔蘚林 — 穿山甲爺爺<br>第三章 螢火蟲星空林 — 螢火蟲奶奶<br><br>每章地圖約 4400px：沿路有探索石碑、光種子、森林居民、互動物件與傳送石。跟著羅盤、金色光柱與小地圖走；累了就用傳送石快速移動。"],
+   map:["地圖（V41 全物件高級化大地圖）","第一章 溪流森林 — 台灣藍鵲博士<br>第二章 巨木苔蘚林 — 穿山甲爺爺<br>第三章 螢火蟲星空林 — 螢火蟲奶奶<br><br>每章地圖約 4400px：沿路有探索石碑、光種子、森林居民、互動物件與傳送石。跟著羅盤、金色光柱與小地圖走；累了就用傳送石快速移動。"],
    quests:["任務日誌",questLogHTML()],
    bag:["守護者背包",bagHTML()],
    codex:["生態圖鑑（真實照片）",`<div class="codex-grid">${[["npc0","台灣藍鵲","台灣特有種，成群合作育雛，長尾羽是招牌。"],["npc1","穿山甲","夜行性，靠嗅覺找白蟻，挖洞翻鬆土壤。"],["npc2","黑翅螢","閃光是求偶訊號，幼蟲需要乾淨潮濕棲地。"],["squirrel","赤腹松鼠","提示角色跳跳的原型，愛吃野果。"]].map(a=>`<figure><canvas class="codex-art" data-photo="${a[0]}" width="420" height="320" role="img" aria-label="${a[1]}"></canvas><figcaption><b>${a[1]}</b><br>${a[2]}</figcaption></figure>`).join("")}</div><p class="hint-text">照片來源：Wikimedia Commons（CC BY／CC BY-SA／CC0），作者與連結見素材來源檔；背景為魚路古道溪流、阿里山森林、螢火蟲夜林。</p>`]
@@ -1045,52 +1413,270 @@ function bagHTML(){
   const items=Object.keys(S.bag||{}),cards=Object.keys(S.cards||{});
   return `<div class="quest-list"><b>道具（${items.length}）</b><br>${items.length?items.join("、"):"還沒有道具，去完成森林互動吧。"}<br><br><b>生態圖鑑卡（${cards.length}/15）</b><br>${cards.length?cards.join("、"):"還沒有圖鑑卡。"}</div>`;
 }
+function drawPremiumInteractObject(it,sx,gy,done,pulse){
+  const t=S.time,accent=done?"#95d5b2":"#ffd166";
+  ctx.save();ctx.globalAlpha=done?0.62:1;
+  // 地面符文圈、光束、接觸影
+  const glow=ctx.createRadialGradient(sx,gy,4,sx,gy,92);
+  glow.addColorStop(0,`rgba(255,230,150,${done?0.08:0.28+0.15*pulse})`);glow.addColorStop(1,"rgba(255,230,150,0)");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(sx,gy,92,28,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.40)";ctx.beginPath();ctx.ellipse(sx,gy+8,58,12,0,0,7);ctx.fill();
+  ctx.strokeStyle=done?"rgba(149,213,178,.5)":`rgba(255,220,150,${0.42+0.34*pulse})`;ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(sx,gy+6,62+4*pulse,14,0,0,7);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(sx,gy+6,42,9,0,0,7);ctx.stroke();
+  if(it.type!=="portal"){
+    const beam=ctx.createLinearGradient(0,gy-205,0,gy);beam.addColorStop(0,"rgba(255,240,190,0)");beam.addColorStop(1,`rgba(255,230,150,${done?0.04:0.18+0.09*pulse})`);
+    ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(sx-8,gy-198);ctx.lineTo(sx+8,gy-198);ctx.lineTo(sx+34,gy);ctx.lineTo(sx-34,gy);ctx.closePath();ctx.fill();
+  }
+  const wood=(x,y,w,h,r)=>{const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"#8a6844");g.addColorStop(0.5,"#5d422c");g.addColorStop(1,"#2d2119");ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.strokeStyle="rgba(255,226,170,.35)";ctx.lineWidth=1.2;ctx.stroke()};
+  const stone=(pts)=>{const g=ctx.createLinearGradient(sx-50,gy-150,sx+50,gy);g.addColorStop(0,"#93aa9b");g.addColorStop(0.5,"#526d5f");g.addColorStop(1,"#20392d");poly(pts,g,"rgba(255,238,190,.5)",1.5)};
+  if(it.type==="portal"){
+    // 月光傳送門：雙石柱、拱門、旋渦、月牙、符文與階梯
+    stone([[sx-58,gy],[sx-52,gy-142],[sx-34,gy-158],[sx-24,gy-132],[sx-28,gy]]);
+    stone([[sx+28,gy],[sx+24,gy-132],[sx+34,gy-158],[sx+52,gy-142],[sx+58,gy]]);
+    stone([[sx-58,gy-138],[sx-34,gy-174],[sx+34,gy-174],[sx+58,gy-138],[sx+38,gy-124],[sx-38,gy-124]]);
+    const vx=sx,vy=gy-82,vr=43+3*pulse;
+    const vg=ctx.createRadialGradient(vx,vy,2,vx,vy,vr*1.35);
+    vg.addColorStop(0,"rgba(255,255,240,.98)");vg.addColorStop(0.28,"rgba(168,216,255,.88)");vg.addColorStop(0.62,"rgba(112,92,220,.72)");vg.addColorStop(1,"rgba(40,30,110,0)");
+    ctx.fillStyle=vg;ctx.shadowColor="#a8d8ff";ctx.shadowBlur=34;ctx.beginPath();ctx.ellipse(vx,vy,vr*0.72,vr,0,0,7);ctx.fill();ctx.shadowBlur=0;
+    for(let i=0;i<4;i++){ctx.strokeStyle=`rgba(255,255,255,${0.75-i*0.13})`;ctx.lineWidth=2.4-i*0.3;
+      ctx.beginPath();ctx.ellipse(vx,vy,vr*(0.58-i*0.10),vr*(0.82-i*0.12),t*(0.7+i*0.22),t*1.4+i,t*1.4+i+4.4);ctx.stroke()}
+    for(let i=0;i<14;i++){const a=t*2.2+i*0.72,rr=vr*(0.25+((i*37)%60)/85);
+      ctx.fillStyle="rgba(255,246,200,.95)";ctx.beginPath();ctx.arc(vx+Math.cos(a)*rr*0.72,vy+Math.sin(a)*rr,2+((i*13)%3),0,7);ctx.fill()}
+    // 拱頂月牙與寶石
+    ctx.save();ctx.translate(sx,gy-166);ctx.shadowColor="#ffe9a8";ctx.shadowBlur=18;
+    ctx.fillStyle="#ffe9a8";ctx.beginPath();ctx.arc(0,0,15,Math.PI*0.42,Math.PI*1.58);ctx.quadraticCurveTo(10,-2,0,15);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle="#7ee8c7";ctx.shadowColor="#7ee8c7";ctx.shadowBlur=14;poly([[sx,gy-196],[sx-8,gy-182],[sx,gy-168],[sx+8,gy-182]],"#7ee8c7","rgba(255,255,255,.8)",1);ctx.shadowBlur=0;
+    [-42,0,42].forEach((dx,i)=>{ctx.fillStyle=i===1?"rgba(255,233,168,.95)":"rgba(149,213,178,.9)";ctx.beginPath();ctx.arc(sx+dx,gy-142,4.5,0,7);ctx.fill()});
+    // 階梯
+    [[-54,10,108],[-42,20,84],[-30,30,60]].forEach(s=>{const g=ctx.createLinearGradient(sx,gy+s[1]-8,sx,gy+s[1]+4);g.addColorStop(0,"#71887a");g.addColorStop(1,"#2a4436");ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(sx+s[0],gy+s[1]-7,s[2],11,5);ctx.fill();ctx.strokeStyle="rgba(255,238,190,.35)";ctx.stroke()});
+  }else if(it.type==="observe"){
+    // 觀察站：木平台、黃銅望遠鏡、星圖牌、燈籠
+    wood(sx-52,gy-18,104,16,6);wood(sx-44,gy-4,12,18,4);wood(sx+32,gy-4,12,18,4);
+    ctx.strokeStyle="#4a3728";ctx.lineWidth=7;ctx.lineCap="round";
+    [[-24,0],[0,4],[24,0]].forEach(p=>{ctx.beginPath();ctx.moveTo(sx,gy-72);ctx.lineTo(sx+p[0],gy-16+p[1]);ctx.stroke()});
+    ctx.save();ctx.translate(sx+4,gy-88);ctx.rotate(-0.38+Math.sin(t*0.8)*0.025);
+    const bg=ctx.createLinearGradient(-52,0,58,0);bg.addColorStop(0,"#8a5a2b");bg.addColorStop(0.45,"#e8b96a");bg.addColorStop(1,"#7a4a22");
+    ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-54,-13,112,26,13);ctx.fill();ctx.strokeStyle="rgba(255,240,200,.75)";ctx.lineWidth=1.6;ctx.stroke();
+    [-34,2,38].forEach(x=>{ctx.fillStyle="#5d3b1e";ctx.fillRect(x,-15,7,30)});
+    ctx.fillStyle="#bfe9ff";ctx.shadowColor="#bfe9ff";ctx.shadowBlur=16;ctx.beginPath();ctx.ellipse(58,0,8,15,0,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle="#3b2a1c";ctx.beginPath();ctx.roundRect(-66,-8,16,16,5);ctx.fill();ctx.restore();
+    wood(sx-58,gy-92,34,46,7);ctx.fillStyle="rgba(240,248,220,.94)";ctx.beginPath();ctx.roundRect(sx-53,gy-87,24,34,4);ctx.fill();
+    ctx.strokeStyle="#2d6a4f";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(sx-49,gy-62);ctx.quadraticCurveTo(sx-41,gy-78,sx-33,gy-66);ctx.stroke();
+    ctx.fillStyle="#ffd166";[[-47,-80],[-38,-74],[-34,-82]].forEach(p=>{ctx.beginPath();ctx.arc(sx+p[0],gy+p[1],2.2,0,7);ctx.fill()});
+  }else if(it.type==="sort"){
+    // 分類站：三色回收箱、木桌、葉片與瓶罐剪影
+    wood(sx-58,gy-34,116,14,6);wood(sx-50,gy-20,10,28,4);wood(sx+40,gy-20,10,28,4);
+    [["#57cc99",-42,"葉"],["#ffd166",0,"罐"],["#7cc7ff",42,"瓶"]].forEach((b,i)=>{
+      const g=ctx.createLinearGradient(sx+b[1]-18,gy-104,sx+b[1]+18,gy-34);g.addColorStop(0,b[0]);g.addColorStop(1,"#17301f");
+      ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(sx+b[1]-19,gy-104,38,70,10);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.4;ctx.stroke();
+      ctx.fillStyle="rgba(8,28,18,.88)";ctx.beginPath();ctx.ellipse(sx+b[1],gy-104,17,6,0,0,7);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.fillText(b[2],sx+b[1],gy-62);
+      ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(sx+b[1]-13,gy-98,6,52)});
+    ctx.fillStyle="#95d5b2";ctx.beginPath();ctx.ellipse(sx-30,gy-116,13,6,-0.6,0,7);ctx.fill();
+    ctx.fillStyle="#d9edf7";ctx.beginPath();ctx.roundRect(sx+22,gy-128,12,24,5);ctx.fill();
+  }else if(it.type==="match"){
+    // 配對石：雙符文石、能量弧線、懸浮圖卡
+    stone([[sx-58,gy],[sx-50,gy-104],[sx-28,gy-122],[sx-12,gy-96],[sx-16,gy]]);
+    stone([[sx+16,gy],[sx+12,gy-96],[sx+28,gy-122],[sx+50,gy-104],[sx+58,gy]]);
+    ctx.strokeStyle=`rgba(255,226,150,${0.55+0.35*pulse})`;ctx.lineWidth=3;ctx.shadowColor="#ffe66d";ctx.shadowBlur=14;
+    ctx.beginPath();ctx.moveTo(sx-32,gy-92);ctx.quadraticCurveTo(sx,gy-142-Math.sin(t*3)*6,sx+32,gy-92);ctx.stroke();ctx.shadowBlur=0;
+    [-32,32].forEach((dx,i)=>{ctx.save();ctx.translate(sx+dx,gy-76+Math.sin(t*2.4+i*2)*4);ctx.rotate((i?-1:1)*0.08);
+      ctx.fillStyle="rgba(246,250,230,.96)";ctx.beginPath();ctx.roundRect(-17,-23,34,46,7);ctx.fill();ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle=i?"#2a9d8f":"#e9a13b";ctx.beginPath();ctx.arc(0,-5,10,0,7);ctx.fill();
+      ctx.fillStyle="#17301f";ctx.font="900 13px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.fillText(i?"配":"對",0,16);ctx.restore()});
+    for(let i=0;i<8;i++){const f=(t*0.35+i/8)%1,x=sx-32+f*64,y=gy-92-Math.sin(f*Math.PI)*(42+Math.sin(t*3)*5);
+      ctx.fillStyle="rgba(255,240,190,.95)";ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.fill()}
+  }else if(it.type==="plant"){
+    // 復育苗圃：木花箱、土壤、幼苗、水壺、圍欄
+    wood(sx-58,gy-42,116,42,9);
+    ctx.fillStyle="#3b2a1c";ctx.beginPath();ctx.ellipse(sx,gy-42,54,13,0,0,7);ctx.fill();
+    ctx.fillStyle="rgba(255,226,170,.24)";for(let i=0;i<14;i++){ctx.beginPath();ctx.arc(sx-46+i*7,gy-44+seeded(i*7)*7,1.8,0,7);ctx.fill()}
+    [-38,-13,13,38].forEach((dx,i)=>{const hh=42+((i*17)%24),sw=Math.sin(t*2+i)*3;
+      ctx.strokeStyle="#57cc99";ctx.lineWidth=3.4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(sx+dx,gy-42);ctx.quadraticCurveTo(sx+dx+sw,gy-42-hh*0.55,sx+dx+sw*1.4,gy-42-hh);ctx.stroke();
+      [[-1,0.62],[1,0.82],[0,1]].forEach(l=>{ctx.save();ctx.translate(sx+dx+sw*l[1]+l[0]*8,gy-42-hh*l[1]);ctx.rotate(l[0]*0.75);
+        const lg=ctx.createLinearGradient(-12,0,12,0);lg.addColorStop(0,"#95d5b2");lg.addColorStop(1,"#2d8a57");ctx.fillStyle=lg;
+        ctx.beginPath();ctx.ellipse(0,0,13,5.5,0,0,7);ctx.fill();ctx.restore()})});
+    // 黃銅水壺
+    ctx.save();ctx.translate(sx+58,gy-24);ctx.rotate(-0.12);
+    const wg=ctx.createLinearGradient(-18,-28,20,14);wg.addColorStop(0,"#f2c879");wg.addColorStop(1,"#8a5a2b");
+    ctx.fillStyle=wg;ctx.beginPath();ctx.ellipse(0,0,20,16,0,0,7);ctx.fill();
+    ctx.strokeStyle="#8a5a2b";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-14,-6);ctx.lineTo(-34,-22);ctx.stroke();
+    ctx.beginPath();ctx.arc(8,-17,13,Math.PI,0);ctx.stroke();ctx.restore();
+    [-64,-22,22,64].forEach(dx=>wood(sx+dx-4,gy-74,8,62,4));
+    wood(sx-68,gy-66,136,7,4);
+  }else if(it.type==="timing"){
+    // 螢火蟲節奏台：月亮鼓、節奏環、飛舞光點
+    stone([[sx-46,gy],[sx-34,gy-54],[sx+34,gy-54],[sx+46,gy]]);
+    ctx.save();ctx.translate(sx,gy-96+Math.sin(t*2.2)*4);
+    const dg=ctx.createRadialGradient(-14,-18,4,0,0,58);dg.addColorStop(0,"#fff6d8");dg.addColorStop(0.55,"#e9c46a");dg.addColorStop(1,"#8a5a2b");
+    ctx.fillStyle=dg;ctx.shadowColor="#ffe66d";ctx.shadowBlur=28+14*pulse;ctx.beginPath();ctx.arc(0,0,48,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle="rgba(90,58,32,.85)";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,43,0,7);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=2;[32,21].forEach(r=>{ctx.beginPath();ctx.arc(0,0,r,t*0.8,t*0.8+5.2);ctx.stroke()});
+    ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.arc(0,0,10+3*pulse,0,7);ctx.fill();
+    for(let i=0;i<12;i++){const a=t*2.4+i*0.72,rr=58+Math.sin(t*3+i)*10;
+      ctx.fillStyle="rgba(255,240,170,.96)";ctx.shadowColor="#ffe66d";ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr*0.72,2.8,0,7);ctx.fill()}
+    ctx.restore();
+  }else{ // resident 型互動：女巫師燈柱／居民信箱
+    wood(sx-7,gy-132,14,132,6);
+    ctx.strokeStyle="#4a3728";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(sx,gy-126);ctx.quadraticCurveTo(sx+34,gy-138,sx+42,gy-112);ctx.stroke();
+    // 懸掛燈籠
+    ctx.save();ctx.translate(sx+42,gy-92+Math.sin(t*2.1)*3);ctx.rotate(Math.sin(t*1.7)*0.06);
+    ctx.strokeStyle="#2d2119";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(0,-14);ctx.stroke();
+    const lg=ctx.createRadialGradient(0,4,2,0,4,34);lg.addColorStop(0,"rgba(255,252,220,.98)");lg.addColorStop(0.45,"rgba(255,209,102,.92)");lg.addColorStop(1,"rgba(180,105,35,.88)");
+    ctx.fillStyle=lg;ctx.shadowColor="#ffd166";ctx.shadowBlur=30;ctx.beginPath();ctx.ellipse(0,5,24,30,0,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle="rgba(90,58,32,.8)";ctx.lineWidth=2;[-14,0,14].forEach(x=>{ctx.beginPath();ctx.ellipse(x*0.45,5,Math.max(4,18-Math.abs(x)),29,0,0,7);ctx.stroke()});
+    ctx.fillStyle="#4a3728";ctx.beginPath();ctx.roundRect(-15,-28,30,9,4);ctx.roundRect(-13,31,26,8,4);ctx.fill();ctx.restore();
+    // 木信箱與葉片旗
+    wood(sx-52,gy-92,58,42,9);poly([[sx-56,gy-90],[sx-23,gy-112],[sx+10,gy-90]],"#6b4a2f","rgba(255,226,170,.4)",1.4);
+    ctx.fillStyle="#17301f";ctx.beginPath();ctx.roundRect(sx-42,gy-80,38,7,4);ctx.fill();
+    ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.arc(sx-23,gy-58,7,0,7);ctx.fill();
+    ctx.fillStyle="#57cc99";ctx.beginPath();ctx.ellipse(sx-58,gy-112,17,7,-0.55+Math.sin(t*3)*0.08,0,7);ctx.fill();
+  }
+  // 統一圖示徽章（完成變綠勾意象用「完」字，不用 emoji）
+  const by=it.type==="portal"?gy-214:gy-166+Math.sin(t*2.6+it.f*20)*4;
+  ctx.save();ctx.translate(sx,by);
+  
+  const mg=ctx.createRadialGradient(-7,-9,2,0,0,28);mg.addColorStop(0,"#fffbe8");mg.addColorStop(0.45,accent);mg.addColorStop(1,done?"#2d8a57":"#b97d24");
+  ctx.fillStyle=mg;ctx.beginPath();ctx.arc(0,0,23+2*pulse,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,19+2*pulse,0,7);ctx.stroke();
+  ctx.fillStyle="#17301f";ctx.font="900 19px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.fillText(done?"完":it.icon,0,7);
+  ctx.restore();
+  drawNamePlaque(sx,gy+30,it.name,done?"rgba(149,213,178,.85)":"rgba(255,220,150,.92)");
+  ctx.restore();
+}
 function drawInteractables(){
   chapterInteracts().forEach(it=>{
-    const sx=screenX(interactX(it));if(sx<-120||sx>W+120)return;
-    const done=S.interactDone[it.ch+"-"+it.name],gy=groundY()+40,pulse=0.5+0.5*Math.sin(S.time*3.2+it.f*30);
-    ctx.save();ctx.globalAlpha=done?0.45:1;
-    const glow=ctx.createRadialGradient(sx,gy,4,sx,gy,74);
-    glow.addColorStop(0,`rgba(255,230,150,${done?0.10:0.30+0.16*pulse})`);glow.addColorStop(1,"rgba(255,230,150,0)");
-    ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(sx,gy,74,24,0,0,7);ctx.fill();
-    // 發光互動柱（手遊興趣點：遠遠看得到）
-    const beam=ctx.createLinearGradient(0,gy-190,0,gy);
-    beam.addColorStop(0,"rgba(255,240,190,0)");beam.addColorStop(1,`rgba(255,230,150,${done?0.05:0.20+0.10*pulse})`);
-    ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(sx-9,gy-186);ctx.lineTo(sx+9,gy-186);ctx.lineTo(sx+30,gy);ctx.lineTo(sx-30,gy);ctx.closePath();ctx.fill();
-    // 基座＋圖示牌
-    ctx.fillStyle="rgba(14,44,28,.94)";ctx.strokeStyle=done?"rgba(160,200,170,.8)":"rgba(255,209,102,.95)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.roundRect(sx-30,gy-96,60,96,16);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.arc(sx,gy-66,21+2*pulse,0,7);ctx.fillStyle=done?"rgba(87,204,153,.5)":"rgba(255,209,102,.92)";ctx.fill();
-    ctx.fillStyle="#17301f";ctx.font="900 19px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.fillText(done?"完":it.icon,sx,gy-59);
-    ctx.font="800 12px 'Noto Sans TC',sans-serif";ctx.fillStyle="#fff3b0";
-    const label=it.name,tw=ctx.measureText(label).width+20;
-    ctx.fillStyle="rgba(6,26,16,.86)";ctx.beginPath();ctx.roundRect(sx-tw/2,gy+12,tw,23,11);ctx.fill();
-    ctx.strokeStyle="rgba(255,220,150,.7)";ctx.lineWidth=1;ctx.stroke();
-    ctx.fillStyle="#ffeec2";ctx.fillText(label,sx,gy+28);
-    ctx.restore();
+    const sx=screenX(interactX(it));if(sx<-150||sx>W+150)return;
+    const done=S.interactDone[it.ch+"-"+it.name],gy=groundY()+42,pulse=0.5+0.5*Math.sin(S.time*3.2+it.f*30);
+    drawPremiumInteractObject(it,sx,gy,done,pulse);
   });
+}
+function drawResidentCreature(r,sx,gy,bob){
+  const t=S.time,name=r.name;
+  ctx.save();ctx.translate(sx,gy+bob);
+  ctx.fillStyle="rgba(0,0,0,.36)";ctx.beginPath();ctx.ellipse(0,7-bob,42,10,0,0,7);ctx.fill();
+  // 棲地小台：石頭／枝條／草葉，依居民不同
+  if(name.includes("翠鳥")||name.includes("貓頭鷹")||name.includes("獨角仙")){
+    ctx.strokeStyle="#4a3728";ctx.lineWidth=10;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-48,2);ctx.quadraticCurveTo(0,-8,50,-2);ctx.stroke();
+    ctx.strokeStyle="rgba(255,226,170,.28)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-42,-3);ctx.quadraticCurveTo(0,-11,44,-6);ctx.stroke();
+    leafCluster(-42,-12,20,"rgba(31,111,67,.96)",0.95,17);leafCluster(44,-10,18,"rgba(31,111,67,.96)",0.95,29);
+  }else if(name.includes("溪蝦")){
+    poly([[-46,6],[-30,-16],[4,-22],[38,-12],[48,6]],"#53665c","rgba(220,255,230,.3)",1.4);
+    ctx.strokeStyle="rgba(168,216,255,.65)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-48,8);ctx.quadraticCurveTo(0,0,50,8);ctx.stroke();
+  }else{
+    leafCluster(-34,-8,22,"rgba(31,111,67,.96)",0.95,41);leafCluster(36,-7,20,"rgba(31,111,67,.96)",0.95,53);
+  }
+  ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=12;ctx.shadowOffsetY=5;
+  if(name.includes("溪蝦")){
+    // 半透明溪蝦：彎曲甲殼、長鬚、螯與尾扇
+    ctx.strokeStyle="rgba(255,214,190,.9)";ctx.lineWidth=2.4;ctx.lineCap="round";
+    [[-1,-42],[1,-50]].forEach(a=>{ctx.beginPath();ctx.moveTo(18,-48);ctx.quadraticCurveTo(42,-66+a[1]*0.2,64,-58+a[0]*10+Math.sin(t*3+a[0])*4);ctx.stroke()});
+    for(let i=0;i<6;i++){const x=22-i*11,y=-46+Math.sin(i*0.75)*7+i*2;
+      const g=ctx.createRadialGradient(x-4,y-6,2,x,y,18);g.addColorStop(0,"rgba(255,238,220,.96)");g.addColorStop(1,"rgba(222,120,92,.92)");
+      ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,15-i*0.7,11-i*0.5,-0.25,0,7);ctx.fill();ctx.strokeStyle="rgba(140,70,55,.45)";ctx.stroke()}
+    ctx.fillStyle="#17301f";ctx.beginPath();ctx.arc(31,-52,3.4,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,190,160,.95)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(28,-38);ctx.quadraticCurveTo(48,-30,58,-40);ctx.stroke();
+    ctx.fillStyle="rgba(255,170,140,.92)";ctx.beginPath();ctx.ellipse(62,-42,11,6,-0.5,0,7);ctx.fill();
+    for(let i=0;i<5;i++){ctx.strokeStyle="rgba(255,214,190,.85)";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(12-i*12,-34);ctx.lineTo(4-i*13,-16+Math.sin(t*6+i)*3);ctx.stroke()}
+    poly([[-42,-28],[-62,-42],[-56,-22],[-64,-12],[-42,-16]],"rgba(255,170,140,.9)");
+  }else if(name.includes("翠鳥")){
+    // 翠鳥：藍綠背、橘腹、長喙、短尾
+    poly([[8,-48],[-34,-18],[-46,-4],[-8,-20]],"#146c8c");
+    const bg=ctx.createRadialGradient(-8,-70,4,0,-52,48);bg.addColorStop(0,"#7ee8fa");bg.addColorStop(0.5,"#1597b8");bg.addColorStop(1,"#0b4f6c");
+    ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,-52,30,38,-0.18,0,7);ctx.fill();
+    ctx.fillStyle="#f28c45";ctx.beginPath();ctx.ellipse(12,-42,20,27,-0.15,0,7);ctx.fill();
+    ctx.fillStyle="#0f7fa8";ctx.beginPath();ctx.ellipse(-8,-58,19,30,0.42,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.55)";for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(-10+i*3,-70+i*13,13-i,0.3,2.4);ctx.stroke()}
+    ctx.fillStyle="#1597b8";ctx.beginPath();ctx.arc(20,-84,21,0,7);ctx.fill();
+    ctx.fillStyle="#f6fbff";ctx.beginPath();ctx.ellipse(28,-76,13,9,0.2,0,7);ctx.fill();
+    poly([[36,-88],[78,-80],[37,-74]],"#263238");
+    ctx.fillStyle="#102027";ctx.beginPath();ctx.arc(27,-88,4,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(28.5,-89.5,1.4,0,7);ctx.fill();
+    ctx.strokeStyle="#e76f51";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-16);ctx.lineTo(-6,-4);ctx.moveTo(12,-16);ctx.lineTo(14,-4);ctx.stroke();
+  }else if(name.includes("獨角仙")){
+    // 獨角仙：亮面甲殼、長角、六足
+    ctx.strokeStyle="#2b1a12";ctx.lineWidth=5;ctx.lineCap="round";
+    [-24,0,24].forEach((x,i)=>{ctx.beginPath();ctx.moveTo(x,-34);ctx.lineTo(x-22,-12+Math.sin(t*5+i)*3);ctx.stroke();ctx.beginPath();ctx.moveTo(x,-34);ctx.lineTo(x+22,-12+Math.cos(t*5+i)*3);ctx.stroke()});
+    const bg=ctx.createRadialGradient(-14,-78,4,0,-52,58);bg.addColorStop(0,"#a9744f");bg.addColorStop(0.48,"#6b3f2a");bg.addColorStop(1,"#24150f");
+    ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,-52,34,43,0,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(20,10,6,.75)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-94);ctx.lineTo(0,-12);ctx.stroke();
+    ctx.strokeStyle="rgba(255,226,190,.34)";ctx.lineWidth=2;[-18,18].forEach(x=>{ctx.beginPath();ctx.moveTo(x,-88);ctx.quadraticCurveTo(x*1.25,-52,x,-18);ctx.stroke()});
+    ctx.fillStyle="#3b2418";ctx.beginPath();ctx.ellipse(0,-94,22,17,0,0,7);ctx.fill();
+    ctx.strokeStyle="#2b1a12";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,-104);ctx.quadraticCurveTo(4,-140,26,-154);ctx.stroke();
+    ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(24,-153);ctx.lineTo(42,-146);ctx.moveTo(24,-153);ctx.lineTo(38,-164);ctx.stroke();
+    ctx.fillStyle="#0d0906";[-11,11].forEach(x=>{ctx.beginPath();ctx.arc(x,-98,4,0,7);ctx.fill()});
+  }else if(name.includes("山羌")){
+    // 山羌小山：小鹿身形、耳朵、短角、斑紋與細腿
+    ctx.strokeStyle="#6b4a2f";ctx.lineWidth=6;ctx.lineCap="round";
+    [[-24,-34,-28,-4],[-8,-32,-4,-4],[22,-34,18,-4],[34,-32,40,-4]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke()});
+    const bg=ctx.createRadialGradient(-12,-78,5,2,-58,58);bg.addColorStop(0,"#c99a68");bg.addColorStop(0.58,"#96683f");bg.addColorStop(1,"#54371f");
+    ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(2,-58,43,29,-0.05,0,7);ctx.fill();
+    ctx.fillStyle="rgba(255,240,210,.72)";[[-24,-68],[-4,-76],[18,-66],[30,-80]].forEach(p=>{ctx.beginPath();ctx.ellipse(p[0],p[1],5,3,-0.4,0,7);ctx.fill()});
+    ctx.strokeStyle="#96683f";ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(34,-72);ctx.quadraticCurveTo(50,-92,58,-104);ctx.stroke();
+    ctx.fillStyle="#b98552";ctx.beginPath();ctx.ellipse(66,-108,22,17,0.18,0,7);ctx.fill();
+    ctx.fillStyle="#e8c39a";ctx.beginPath();ctx.ellipse(82,-101,12,9,0.2,0,7);ctx.fill();
+    ctx.fillStyle="#3b2418";ctx.beginPath();ctx.ellipse(91,-104,4.5,3.5,0,0,7);ctx.fill();
+    ctx.fillStyle="#17110d";ctx.beginPath();ctx.arc(68,-112,4.2,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(69.5,-113.5,1.4,0,7);ctx.fill();
+    [[48,-124,-0.7],[70,-128,0.55]].forEach(e=>{ctx.save();ctx.translate(e[0],e[1]);ctx.rotate(e[2]);ctx.fillStyle="#a97648";ctx.beginPath();ctx.ellipse(0,0,17,7,0,0,7);ctx.fill();ctx.fillStyle="#e8c39a";ctx.beginPath();ctx.ellipse(1,0,11,4,0,0,7);ctx.fill();ctx.restore()});
+    ctx.strokeStyle="#e8dcc4";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(58,-122);ctx.lineTo(54,-140);ctx.moveTo(72,-124);ctx.lineTo(76,-141);ctx.stroke();
+    poly([[-40,-72],[-58,-58],[-42,-48]],"#7a5433");
+  }else if(name.includes("黑翅螢")){
+    // 黑翅螢：黑翅、橘胸、發光腹節與觸角
+    ctx.strokeStyle="#2b2118";ctx.lineWidth=3;ctx.lineCap="round";
+    [[-18,-38,-34,-14],[0,-34,-8,-10],[18,-38,34,-14]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]+Math.sin(t*5+l[0])*2);ctx.stroke()});
+    const wg=ctx.createLinearGradient(-34,-96,34,-30);wg.addColorStop(0,"#4a4a55");wg.addColorStop(0.5,"#17171f");wg.addColorStop(1,"#050508");
+    ctx.fillStyle=wg;ctx.beginPath();ctx.ellipse(-17,-62,19,42,0.28,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(17,-62,19,42,-0.28,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=1.6;[-17,17].forEach(x=>{ctx.beginPath();ctx.moveTo(x,-100);ctx.quadraticCurveTo(x*1.35,-62,x,-26);ctx.stroke()});
+    ctx.fillStyle="#e9a13b";ctx.beginPath();ctx.ellipse(0,-96,23,18,0,0,7);ctx.fill();
+    ctx.fillStyle="#2b2118";ctx.beginPath();ctx.arc(0,-110,13,0,7);ctx.fill();
+    ctx.strokeStyle="#2b2118";ctx.lineWidth=2.6;[-1,1].forEach(d=>{ctx.beginPath();ctx.moveTo(d*7,-118);ctx.quadraticCurveTo(d*24,-136,d*36,-132+Math.sin(t*4+d)*4);ctx.stroke()});
+    const pulse=0.55+0.45*Math.sin(t*4.2);
+    ctx.fillStyle=`rgba(255,240,150,${0.55+0.4*pulse})`;ctx.shadowColor="#ffe66d";ctx.shadowBlur=30+22*pulse;
+    ctx.beginPath();ctx.ellipse(0,-34,17,13,0,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle="#17110d";[-6,6].forEach(x=>{ctx.beginPath();ctx.arc(x,-112,3.4,0,7);ctx.fill()});
+  }else{ // 穿山甲寶寶
+    ctx.strokeStyle="#6b4a2f";ctx.lineWidth=7;ctx.lineCap="round";
+    [[-24,-28,-30,-5],[24,-28,32,-5]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke()});
+    poly([[-34,-54],[-72,-24],[-78,-8],[-38,-28]],"#7a5a3d","rgba(255,226,190,.3)",1.4);
+    const bg=ctx.createRadialGradient(-12,-82,5,0,-54,58);bg.addColorStop(0,"#c9a876");bg.addColorStop(0.55,"#96683f");bg.addColorStop(1,"#4a3220");
+    ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,-54,42,34,-0.08,0,7);ctx.fill();
+    // 鱗片列
+    for(let row=0;row<4;row++)for(let i=0;i<6;i++){const x=-30+i*12+(row%2)*6,y=-82+row*17;
+      ctx.fillStyle=row%2?"rgba(84,55,32,.72)":"rgba(222,184,132,.72)";
+      ctx.beginPath();ctx.ellipse(x,y,8,6,0.25,0,Math.PI);ctx.fill();ctx.strokeStyle="rgba(50,32,20,.42)";ctx.stroke()}
+    ctx.fillStyle="#b98552";ctx.beginPath();ctx.ellipse(46,-66,24,17,0.22,0,7);ctx.fill();
+    poly([[62,-72],[88,-61],[62,-52]],"#a97648");
+    ctx.fillStyle="#2b1a12";ctx.beginPath();ctx.arc(52,-70,4,0,7);ctx.arc(86,-61,3.4,0,7);ctx.fill();
+    ctx.fillStyle="#8a6844";ctx.beginPath();ctx.ellipse(36,-84,9,12,-0.35,0,7);ctx.fill();
+    ctx.strokeStyle="#e8dcc4";ctx.lineWidth=3;[-4,3,10].forEach(dx=>{ctx.beginPath();ctx.moveTo(32+dx,-24);ctx.lineTo(40+dx,-12);ctx.stroke()});
+  }
+  ctx.restore();
 }
 function drawResidents(){
   RESIDENTS.filter(r=>r.ch===S.chapter).forEach(r=>{
-    const sx=screenX(residentX(r));if(sx<-100||sx>W+100)return;
-    const gy=groundY()+40,bob=Math.sin(S.time*2.6+r.f*40)*4;
+    const sx=screenX(residentX(r));if(sx<-130||sx>W+130)return;
+    const gy=groundY()+42,bob=Math.sin(S.time*2.6+r.f*40)*4;
+    // 居民光暈與互動提示
     ctx.save();
-    ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(sx,gy+6,34,9,0,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(sx,gy-52+bob,30,0,7);ctx.fillStyle="rgba(12,42,26,.94)";ctx.fill();
-    ctx.strokeStyle="rgba(149,213,178,.95)";ctx.lineWidth=2.5;ctx.stroke();
-    ctx.fillStyle="#d8f3dc";ctx.font="900 20px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
-    ctx.fillText(r.name[0],sx,gy-45+bob);
-    ctx.font="800 12px 'Noto Sans TC',sans-serif";
-    const tw=ctx.measureText(r.name).width+20;
-    ctx.fillStyle="rgba(6,26,16,.86)";ctx.beginPath();ctx.roundRect(sx-tw/2,gy+12,tw,23,11);ctx.fill();
-    ctx.strokeStyle="rgba(149,213,178,.7)";ctx.lineWidth=1;ctx.stroke();
-    ctx.fillStyle="#d8f3dc";ctx.fillText(r.name,sx,gy+28);
-    // 對話泡泡提示
-    if(Math.abs(residentX(r)-S.px)<150){ctx.fillStyle="rgba(255,243,176,.96)";ctx.beginPath();ctx.roundRect(sx-13,gy-112+bob,26,22,11);ctx.fill();
-      ctx.fillStyle="#17301f";ctx.font="900 14px sans-serif";ctx.fillText("!",sx,gy-96+bob)}
-    ctx.restore();
+    const glow=ctx.createRadialGradient(sx,gy-58,4,sx,gy-58,92);
+    glow.addColorStop(0,"rgba(149,213,178,.30)");glow.addColorStop(1,"rgba(149,213,178,0)");
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sx,gy-58,92,0,7);ctx.fill();ctx.restore();
+    drawResidentCreature(r,sx,gy,bob);
+    drawNamePlaque(sx,gy+30,r.name,"rgba(149,213,178,.88)");
+    if(Math.abs(residentX(r)-S.px)<150){
+      const by=gy-166+bob+Math.sin(S.time*3.4)*3;
+      ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+      const g=ctx.createLinearGradient(sx,by-18,sx,by+18);g.addColorStop(0,"#fffbe8");g.addColorStop(1,"#ffe3a3");
+      ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(sx-20,by-18,40,34,17);ctx.fill();
+      ctx.beginPath();ctx.moveTo(sx-6,by+14);ctx.lineTo(sx+2,by+28);ctx.lineTo(sx+10,by+14);ctx.closePath();ctx.fill();
+      ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle="rgba(185,125,36,.85)";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.roundRect(sx-20,by-18,40,34,17);ctx.stroke();
+      ctx.fillStyle="#7a4a12";ctx.font="900 20px sans-serif";ctx.textAlign="center";ctx.fillText("!",sx,by+8);ctx.restore();
+    }
   });
 }
+
 function nearestInteract(){
   let best=null,bd=150;
   chapterInteracts().forEach(it=>{const d=Math.abs(interactX(it)-S.px);if(d<bd){bd=d;best={kind:"object",it}}});

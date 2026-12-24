@@ -1,6 +1,6 @@
 # 山海光點：生態守護任務
 
-國中生 p5.js 教學遊戲 V39 雙模式版（探索／快速通關），2026-12-24。
+國中生 p5.js 教學遊戲 V41 全物件高級化版（探索／快速通關），2026-12-24。
 
 ## 怎麼玩
 
@@ -18,5 +18,5 @@
 - `index.html` 入口；`css/style.css`；`js/game.js`；`lib/p5.min.js`
 - `data/questions.csv` 題庫 15 題
 - `assets/` 真實照片、角色立繪、走路分鏡圖、女巫師、鑰匙
-- `screenshots/` 遊戲截圖
+- `screenshots/` 遊戲截圖（含 V41 巨木探索物件）
 - `專案報告書.md`、`HackMD草稿.md`、`素材來源.md`、`版本進化紀錄.md`
