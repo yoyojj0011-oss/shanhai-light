@@ -97,6 +97,7 @@ function parseCSV(text){
   return rows.slice(1).filter(r=>r.length>=7).map(r=>({q:r[0],opts:r.slice(1,5),ans:"ABCD".indexOf((r[5]||"A").trim().toUpperCase()),hint:r[6]}));
 }
 async function loadQuestions(){
+  if(location.protocol==="file:")return; /* 單檔版直接用內建題庫，避免 file:// fetch 錯誤 */
   try{const res=await fetch("data/questions.csv");if(!res.ok)throw new Error("csv");const qs=parseCSV(await res.text());if(qs.length>=15)QUESTIONS=qs;}catch(e){/* 單檔版用內建備援 */}
 }
 const S={mode:"menu",chapter:0,qInChapter:0,answered:0,correct:0,score:0,seeds:0,combo:0,bestCombo:0,stamina:100,
@@ -614,7 +615,7 @@ function drawForeground(t){
     ctx.fillStyle="rgba(20,60,36,.95)";for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x+(i%2?26:-26),60+i*130,44,0,7);ctx.fill()}});
   ctx.restore();
 }
-function draw(){
+function drawScene(){
   ctx.clearRect(0,0,W,H);drawBackground();
   if(S.mode==="menu"||S.mode==="ending"){drawExplorer(W*0.3,groundY()+34,1.15*viewScale()/clamp(W/760,0.60,1),S.time*5,1);drawNPC(W*0.72,groundY()+30,1.05*viewScale()/clamp(W/760,0.60,1),S.time);return}
   // 環境引導：地面光點小徑指向守護者（不用文字箭頭也知道往哪走）
@@ -742,8 +743,8 @@ function collectCheck(){
       floatNum("+20",screenX(sd.x),sdY-30);sfx("seed");toast(full?"光種子已集滿，體力回復":"收集光種子！體力回復");if(S.seeds===3)achieve("seed3","光種子收集者");updateHUD();save()}});
 }
 let lastTs=0,fpsAcc=0,fpsN=0;
-function loop(ts){
-  requestAnimationFrame(loop);
+function forestLoop(ts){
+  requestAnimationFrame(forestLoop);
   const dt=Math.min(0.05,(ts-lastTs)/1000||0.016);lastTs=ts;stepGame(dt);
 }
 function stepGame(dt){
@@ -791,9 +792,9 @@ function stepGame(dt){
       if(near&&performance.now()-(S._approachToastAt||0)>2600){S._approachToastAt=performance.now();toast("慢下來，停留在守護者身邊",1400)}}
     if(Math.floor(S.time*4)!==Math.floor((S.time-dt)*4))updateHUD();
   }
-  draw();
+  drawScene();
 }
-requestAnimationFrame(loop);
+requestAnimationFrame(forestLoop);
 /* ---------- p5.js 真實使用：落葉與螢火蟲粒子層 ---------- */
 function initP5(){
   if(typeof window.p5==="undefined")return;
@@ -930,14 +931,26 @@ function certCanvas(){
   return c;
 }
 function downloadCert(){try{const a=document.createElement("a");a.download="山海光點_森林守護證書.png";a.href=certCanvas().toDataURL("image/png");a.click();toast("證書已下載")}catch(e){toast("此裝置不支援證書下載")}}
-function mailCert(){
+/* 自動寄證書：部署 apps-script/Code.gs 後，把 Web App /exec 網址填入下一行（見 apps-script/設定說明.md）。 */
+const CERT_MAIL_ENDPOINT="";
+const CERT_MAIL_TOKEN="";
+let certMailSending=false;
+async function mailCert(){
   const email=$("certEmail").value.trim();
-  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Email 格式不正確");return}
-  downloadCert();
-  const subject=encodeURIComponent("山海光點：森林守護任務證書");
-  const body=encodeURIComponent(`我完成了森林守護任務！答對 ${S.correct}/6 題，分數 ${S.score}。\n今日守護行動：${S.action}\n（證書 PNG 已下載，請附上檔案寄出）`);
-  window.location.href=`mailto:${email}?subject=${subject}&body=${body}`;
-  toast("已開啟郵件 App，請附上剛下載的證書 PNG");
+  if(!email){toast("請先輸入要寄送的 Email");return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Email 格式不正確");return}
+  if(!CERT_MAIL_ENDPOINT){toast("自動寄信尚未完成設定，請先下載證書");downloadCert();return}
+  if(certMailSending)return;
+  certMailSending=true;const btn=$("certMail");const oldText=btn?btn.textContent:"";
+  if(btn){btn.disabled=true;btn.textContent="寄送中…"}
+  try{
+    const imageBase64=certCanvas().toDataURL("image/png").split(",")[1];
+    const res=await fetch(CERT_MAIL_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:CERT_MAIL_TOKEN,email,name:($("certName").value||"森林守護者").trim(),correct:S.correct,score:S.score,keys:S.keys,seeds:S.seeds,action:S.action,mode:S.playMode,imageBase64})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||data.ok!==true)throw new Error(data.error||("HTTP "+res.status));
+    toast("證書已自動寄到 "+email);
+  }catch(e){toast("自動寄送失敗，請改下載證書");downloadCert()}
+  finally{certMailSending=false;if(btn){btn.disabled=false;btn.textContent=oldText||"自動寄送證書"}}
 }
 async function shareResult(){
   const text=`我在《山海光點：森林守護任務》答對 ${S.correct}/6 題，分數 ${S.score}！`;
@@ -960,7 +973,7 @@ const INTERACTS=[
  {ch:0,f:0.79,type:"plant",icon:"種",name:"護岸植栽區",card:"原生植物",item:"原生種子袋",xp:20,score:35,
   text:"要種下護岸植物，你選哪一種？",opts:["當地原生的草木","外來快速生長、會排擠別人的植物","塑膠假草，不用澆水"],ans:0,
   explain:"原生植物適應當地氣候，也提供本地昆蟲與鳥類食物；外來種可能擴散排擠原生生態。"},
- {ch:0,f:0.90,type:"portal",icon:"門",name:"月光傳送石",card:"",item:"",xp:0,score:0,
+ {ch:0,f:0.84,type:"portal",icon:"門",name:"月光傳送石",card:"",item:"",xp:0,score:0,
   text:"女巫師留下的傳送石，摸一下就能回到森林入口，省下走路時間。",explain:""},
  // 第二章 巨木苔蘚林
  {ch:1,f:0.14,type:"observe",icon:"觀",name:"巨木年輪站",card:"巨木年輪",item:"年輪拓印",xp:18,score:30,
@@ -976,7 +989,7 @@ const INTERACTS=[
  {ch:1,f:0.79,type:"plant",icon:"種",name:"小苗復育區",card:"森林復育",item:"小苗盆栽",xp:20,score:35,
   text:"復育區要種小苗，哪個做法最好？",opts:["種原生樹種，保留周邊倒木與落葉","把地面清得乾乾淨淨再種","只種同一種長最快的樹"],ans:0,
   explain:"多樣化的原生樹種加保留倒木落葉，能重建完整的森林生態，而不是單一樹種的農場。"},
- {ch:1,f:0.90,type:"portal",icon:"門",name:"月光傳送石",card:"",item:"",xp:0,score:0,
+ {ch:1,f:0.84,type:"portal",icon:"門",name:"月光傳送石",card:"",item:"",xp:0,score:0,
   text:"女巫師留下的傳送石，摸一下就能回到森林入口。",explain:""},
  // 第三章 螢火蟲星空林
  {ch:2,f:0.14,type:"observe",icon:"觀",name:"星空觀察台",card:"光害與星空",item:"星圖卡",xp:18,score:30,
@@ -992,7 +1005,7 @@ const INTERACTS=[
  {ch:2,f:0.79,type:"plant",icon:"種",name:"螢火蟲棲地復育",card:"螢火蟲棲地",item:"棲地守護徽章",xp:20,score:35,
   text:"想讓螢火蟲回來，哪個做法最有效？",opts:["保留潮濕草地、減少農藥與夜間強光","裝更多路燈照亮草地","把草地鋪成水泥停車場"],ans:0,
   explain:"螢火蟲幼蟲需要潮濕乾淨的環境，成蟲需要黑暗來溝通，三者缺一不可。"},
- {ch:2,f:0.90,type:"portal",icon:"門",name:"月光傳送石",card:"",item:"",xp:0,score:0,
+ {ch:2,f:0.84,type:"portal",icon:"門",name:"月光傳送石",card:"",item:"",xp:0,score:0,
   text:"女巫師留下的傳送石，摸一下就能回到森林入口。",explain:""}
 ];
 const RESIDENTS=[
@@ -1243,6 +1256,6 @@ document.querySelectorAll(".action-btn").forEach(b=>b.addEventListener("click",(
   document.querySelectorAll(".action-btn").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");S.action=b.dataset.action;sfx("click")}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.mode==="play"&&!S.quizOpen)togglePause(true)});
 function refreshContinue(){show("continueBtn",!!store.get("forest-save"))}
-window.__forest={S,HEROES,hero,INTRO:()=>INTRO,speakIntro,stopVoice,toggleVoice,voiceOn:()=>voiceOn,showIntro,endIntro,showCharSelect,startGame,openQuiz,answer,nextAfterQuiz,finishGame,toggleView,togglePause,toggleSound,useSkill,useHint,showInfo,showDialogue,nextDlg,save,collectCheck,landmarkCheck,interactCheck,openInteract,closeInteract,completeInteract,gainXP,levelOf,sideQuestText,questLogHTML,bagHTML,INTERACTS,RESIDENTS,worldW,npcX,certCanvas,downloadCert,mailCert,shareResult,setMode,setPlayMode,syncOrientation,isLandscape,viewScale,QUESTIONS:()=>QUESTIONS,loop,stepGame};
+window.__forest={S,HEROES,hero,INTRO:()=>INTRO,speakIntro,stopVoice,toggleVoice,voiceOn:()=>voiceOn,showIntro,endIntro,showCharSelect,startGame,openQuiz,answer,nextAfterQuiz,finishGame,toggleView,togglePause,toggleSound,useSkill,useHint,showInfo,showDialogue,nextDlg,save,collectCheck,landmarkCheck,interactCheck,openInteract,closeInteract,completeInteract,gainXP,levelOf,sideQuestText,questLogHTML,bagHTML,INTERACTS,RESIDENTS,worldW,npcX,certCanvas,downloadCert,mailCert,shareResult,setMode,setPlayMode,syncOrientation,isLandscape,viewScale,QUESTIONS:()=>QUESTIONS,loop:forestLoop,stepGame};
 loadQuestions().then(()=>{refreshContinue();updateHUD();initP5()});
 refreshContinue();updateHUD();makeSeeds();
