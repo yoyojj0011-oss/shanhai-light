@@ -1,6 +1,6 @@
 # 山海光點：生態守護任務
 
-國中生 p5.js 教學遊戲 V43 最終版（探索／快速通關），2026-12-24。線上版：https://yoyojj0011-oss.github.io/shanhai-light/
+國中生 p5.js 教學遊戲 V44 角色一致版（探索／快速通關），2026-12-24。線上版：https://yoyojj0011-oss.github.io/shanhai-light/
 
 ## 怎麼玩
 

@@ -1,5 +1,5 @@
 "use strict";
-/* 山海光點 V43 最終版（逐顆按鈕實測＋模擬評審修正）；V42 第一視角往前走＋45題隨機題庫＋大牌式視角推鏡切換；V41 全物件高級化版（小山巨木／石碑／互動站／居民／守護者祭壇／前景）＋V39 雙模式版（探索大地圖／快速通關只答題）（筆電/平板/手機排版實測修復＋答題守護者真實照片＋光種子水晶化＋證書流程實測）（大地圖探索）（女巫師旁白＋多層視差推鏡＋環境引導）（空靈神秘女巫師旁白、無emoji、立繪canvas繪製）（Wikimedia Commons CC照片背景+真實動物+輕快音樂）（ECHO LOOP章節敘事＋小鎮探索＋GreenQuest任務系統）（國中生）：森林手遊畫風、好操作浮動搖桿、森林音樂、第一/第三視角切換、碰到動物出題。老師需求：p5.js、玩家+3提問者各2題、45題CSV（每章15題隨機抽2、避開近期題目、選項洗牌）、提示角色松鼠跳跳、3場景雙結局、計分音效證書。防丟錯，按鈕先綁定。 */
+/* 山海光點 V44 角色一致版（選角立繪＝遊戲角色、選角說話動畫、專屬第一視角）；V42 第一視角往前走＋45題隨機題庫＋大牌式視角推鏡切換；V41 全物件高級化版（小山巨木／石碑／互動站／居民／守護者祭壇／前景）＋V39 雙模式版（探索大地圖／快速通關只答題）（筆電/平板/手機排版實測修復＋答題守護者真實照片＋光種子水晶化＋證書流程實測）（大地圖探索）（女巫師旁白＋多層視差推鏡＋環境引導）（空靈神秘女巫師旁白、無emoji、立繪canvas繪製）（Wikimedia Commons CC照片背景+真實動物+輕快音樂）（ECHO LOOP章節敘事＋小鎮探索＋GreenQuest任務系統）（國中生）：森林手遊畫風、好操作浮動搖桿、森林音樂、第一/第三視角切換、碰到動物出題。老師需求：p5.js、玩家+3提問者各2題、45題CSV（每章15題隨機抽2、避開近期題目、選項洗牌）、提示角色松鼠跳跳、3場景雙結局、計分音效證書。防丟錯，按鈕先綁定。 */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -170,11 +170,11 @@ const DIALOGUES=[
 [{n:"森之女巫師",t:"夜幕是我拉下的簾。最後的光點在黑暗裡閃爍，孩子，別讓它熄滅……"},{n:"螢火蟲奶奶",t:"孩子，光不是用來照亮自己的，是用來找到彼此的。最後兩題，陪我走完。"}]];
 
 const HEROES=[
- {id:"magpie",img:"heroMagpie",name:"藍羽 · 藍鵲偵察員",role:"偵察 / 推理",skill:"鷹眼刪去",desc:"專長：觀察與推理。技能「鷹眼刪去」答題時刪去1個錯誤選項（2次）。",uses:2,color:"#4361ee"},
- {id:"pangolin",img:"heroPangolin",name:"鐵甲 · 穿山甲守護者",role:"守護 / 防禦",skill:"土盾守護",desc:"專長：沉穩防禦。技能「土盾守護」答錯不扣分（抵擋1次）。",uses:1,color:"#9c6644"},
- {id:"firefly",img:"heroFirefly",name:"螢光 · 螢火蟲女巫師",role:"月光咒語 / 提示",skill:"月光咒語",desc:"專長：以月光照亮線索。技能「月光咒語」松鼠提示免費（3次）。",uses:3,color:"#ffd166"},
- {id:"squirrel",img:"heroSquirrel",name:"跳跳 · 松鼠遊俠",role:"速度 / 探索",skill:"疾風步",desc:"專長：快速探索。移動速度+35%，技能「疾風步」回復體力（2次）。",uses:2,color:"#e76f51"},
- {id:"druid",img:"heroDruid",name:"森語 · 巨木德魯伊",role:"自然 / 成長",skill:"森語祝福",desc:"專長：與森林共鳴。答對額外+30分，技能「森語祝福」光種子+1（1次）。",uses:1,color:"#2a9d8f"}];
+ {id:"magpie",img:"heroMagpie",name:"藍羽 · 藍鵲偵察員",role:"偵察 / 推理",skill:"鷹眼刪去",desc:"專長：觀察與推理。技能「鷹眼刪去」答題時刪去1個錯誤選項（2次）。",uses:2,color:"#4361ee",line:"跟著我的翅膀，森林的路我都看得見！",pitch:1.25,rate:1.02,aura:"#6ea8ff",fp:["#1d4ed8","#0b2a6b","#dbeafe"]},
+ {id:"pangolin",img:"heroPangolin",name:"鐵甲 · 穿山甲守護者",role:"守護 / 防禦",skill:"土盾守護",desc:"專長：沉穩防禦。技能「土盾守護」答錯不扣分（抵擋1次）。",uses:1,color:"#9c6644",line:"別怕，我的盾會擋在你前面。",pitch:0.72,rate:0.86,aura:"#e8b36a",fp:["#9c6644","#5b3a1e","#f3d9ae"]},
+ {id:"firefly",img:"heroFirefly",name:"螢光 · 螢火蟲女巫師",role:"月光咒語 / 提示",skill:"月光咒語",desc:"專長：以月光照亮線索。技能「月光咒語」松鼠提示免費（3次）。",uses:3,color:"#ffd166",line:"提著燈，我們一起把黑暗照亮吧！",pitch:1.38,rate:0.98,aura:"#ffd166",fp:["#1f7a5c","#0c3b2e","#f2c9a0"]},
+ {id:"squirrel",img:"heroSquirrel",name:"跳跳 · 松鼠遊俠",role:"速度 / 探索",skill:"疾風步",desc:"專長：快速探索。移動速度+35%，技能「疾風步」回復體力（2次）。",uses:2,color:"#e76f51",line:"快跟上！好東西都藏在樹後面！",pitch:1.32,rate:1.12,aura:"#ff9e6a",fp:["#c65a2e","#6e2f16","#f6c79b"]},
+ {id:"druid",img:"heroDruid",name:"森語 · 巨木德魯伊",role:"自然 / 成長",skill:"森語祝福",desc:"專長：與森林共鳴。答對額外+30分，技能「森語祝福」光種子+1（1次）。",uses:1,color:"#2a9d8f",line:"慢慢走，森林會告訴我們答案。",pitch:0.62,rate:0.78,aura:"#8fe388",fp:["#4a6b2f","#223d18","#c9b18c"]}];
 const INTRO=[
  {photo:"menu",pan:false,kicker:"序 章 · 女巫師的低語",title:"聽見了嗎，孩子",lines:["我是守著這片森林的女巫師……","放學路上那陣金色旋風，是我打開的門。"],dur:9800,cue:"wind",voice:"孩子……聽見了嗎？我是守著這片森林的女巫師。放學路上，那陣金色旋風，是我為你打開的門。"},
  {photo:"bg0",pan:true,kicker:"第 一 幕",title:"你掉進了森林深處",lines:["睜開眼，你躺在溪流邊的苔蘚上。","別怕。這裡，是月亮也找不到的深處。"],dur:10800,cue:"fall",voice:"睜開眼吧，孩子。你躺在溪流邊的苔蘚上。別怕……這裡，是月亮也找不到的森林深處。"},
@@ -274,7 +274,29 @@ function renderIntro(){
   introTimer=setTimeout(()=>{if(S.mode!=="intro")return;introIdx++;if(introIdx>=INTRO.length)endIntro();else renderIntro()},dur);
 }
 function endIntro(){stopIntro();stopVoice();showCharSelect()}
-function showCharSelect(){setMode("char");const cs=$("charStory");if(cs)cs.textContent=S.playMode==="quick"?"快速通關：選一位夥伴用技能輔助答題，答完 6 題直接拿證書，不用探索大地圖。":"每位角色都有專長與技能，探險中按「技能」就能使用。選一位陪你找七把鑰匙！";const g=$("charGrid");g.innerHTML="";HEROES.forEach(h=>{const b=document.createElement("button");b.className="char"+(S.hero===h.id?" sel":"");b.innerHTML=`<canvas class="hero-art" width="360" height="440" role="img" aria-label="${h.name}"></canvas><span class="rarity">★★★★★</span><b>${h.name}</b><small class="role">${h.role}</small><small>${h.desc}</small>`;b.dataset.hero=h.id;b.addEventListener("click",()=>{S.hero=h.id;S.skillLeft=h.uses;[...g.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");$("charStart").disabled=false;sfx("achieve");toast("已選擇 "+h.name)});g.appendChild(b);drawArtCanvas(b.querySelector("canvas"),h.img,h.id==="druid"?0.34:h.id==="pangolin"?0.10:0.16)});$("charStart").disabled=!S.hero}
+
+let lastHeroSpeak=0,lastHeroSpoken="";
+function speakHero(h,force){
+  const now=Date.now();
+  if(!force&&h.id===lastHeroSpoken&&now-lastHeroSpeak<3500)return;
+  if(now-lastHeroSpeak<700&&!force)return;
+  lastHeroSpeak=now;lastHeroSpoken=h.id;
+  if(!voiceOn||!window.speechSynthesis)return;
+  try{stopVoice();const u=new SpeechSynthesisUtterance(h.line);u.lang="zh-TW";
+    if(!voiceCache)voiceCache=pickVoice();if(voiceCache)u.voice=voiceCache;
+    u.rate=h.rate||0.95;u.pitch=h.pitch||1;u.volume=0.95;speechSynthesis.speak(u)}catch(e){}
+}
+function previewHero(b,h,speakIt){
+  document.querySelectorAll("#charGrid .char").forEach(c=>c.classList.remove("talking"));
+  b.classList.add("talking");
+  const bub=b.querySelector(".speech-bubble");if(bub)bub.textContent="「"+h.line+"」";
+  if(speakIt)speakHero(h,false);
+}
+function showCharSelect(){setMode("char");const cs=$("charStory");if(cs)cs.textContent=(S.playMode==="quick"?"快速通關：選一位夥伴用技能輔助答題，答完 6 題直接拿證書，不用探索大地圖。":"每位角色都有專長與技能，探險中按「技能」就能使用。選一位陪你找七把鑰匙！")+" 滑到角色身上，他會動也會說話。";const g=$("charGrid");g.innerHTML="";HEROES.forEach(h=>{const b=document.createElement("button");b.className="char"+(S.hero===h.id?" sel":"");b.style.setProperty("--hero-aura",h.aura);b.innerHTML=`<span class="speech-bubble" aria-live="polite">「${h.line}」</span><canvas class="hero-art" width="360" height="440" role="img" aria-label="${h.name}"></canvas><span class="rarity">★★★★★</span><b>${h.name}</b><small class="role">${h.role}</small><small>${h.desc}</small>`;b.dataset.hero=h.id;
+ b.addEventListener("pointerenter",e=>previewHero(b,h,e.pointerType==="mouse"));
+ b.addEventListener("focus",()=>previewHero(b,h,false));
+ b.addEventListener("pointerleave",()=>b.classList.remove("talking"));
+ b.addEventListener("click",()=>{S.hero=h.id;S.skillLeft=h.uses;[...g.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");$("charStart").disabled=false;previewHero(b,h,false);speakHero(h,true);sfx("achieve");toast("已選擇 "+h.name)});g.appendChild(b);drawArtCanvas(b.querySelector("canvas"),h.img,h.id==="druid"?0.34:h.id==="pangolin"?0.10:0.16)});$("charStart").disabled=!S.hero}
 function useSkill(){
  const h=hero();
  if(S.mode!=="play"||S.paused){toast("開始探險後才能使用技能");return}
@@ -333,6 +355,7 @@ function toast(msg,ms=2200){const t=$("toast");t.textContent=msg;t.classList.rem
 function achieve(id,label){if(S.achieved[id])return;S.achieved[id]=true;const a=$("achievement");a.textContent="成就解鎖："+label;a.classList.remove("hidden");clearTimeout(a._h);a._h=setTimeout(()=>a.classList.add("hidden"),2800);sfx("achieve")}
 function floatNum(txt,x,y,color){const d=document.createElement("div");d.className="float-num";d.textContent=txt;d.style.left=(x||W/2)+"px";d.style.top=(y||H/2)+"px";if(color)d.style.color=color;$("floatLayer").appendChild(d);setTimeout(()=>d.remove(),1250)}
 function updateHUD(){
+  const hp=$("heroPill");if(hp){const h=hero();if(hp.dataset.hero!==h.id){hp.dataset.hero=h.id;hp.style.borderColor=h.aura;$("heroName").textContent=h.name;drawArtCanvas($("heroAvatar"),h.img,0.18)}}
   $("score").textContent=S.score;$("seeds").textContent=S.seeds;if($("keys"))$("keys").textContent=S.keys;if($("skillBtn"))$("skillBtn").textContent=hero().skill+" ×"+S.skillLeft;$("combo").textContent=S.combo;
   $("comboPill").classList.toggle("hidden",S.combo<2);
   $("staminaFill").style.width=clamp(S.stamina,0,100)+"%";
@@ -786,11 +809,20 @@ function drawExplorer(x,y,s,walk,face){
         ctx.globalAlpha=0.25+0.5*(1-((S.time*520+i*47)%70)/70);
         ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx-face*(34+18*Math.sin(S.time*9+i))*s,ly);ctx.stroke()}
       ctx.restore()}
-    ctx.save();ctx.translate(x+shiftX,y-bobS);ctx.rotate(lean);ctx.scale(flip===0?face:flip,1);
+    // V44 專屬光暈粒子（羽/鱗/螢光/葉/符文色）＋名字牌：選誰就是誰
+    ctx.save();for(let i=0;i<9;i++){const pa=S.time*(moving?2.6:1.1)+i*2.4,pr=(30+((i*23)%38))*s;
+      ctx.globalAlpha=0.35+0.4*Math.abs(Math.sin(pa));ctx.fillStyle=h.aura;ctx.shadowColor=h.aura;ctx.shadowBlur=8*s;
+      ctx.beginPath();ctx.arc(x+Math.cos(pa)*pr*0.9,y-dh*(0.25+0.55*((i*37)%10)/10)+Math.sin(pa*1.7)*7*s,(1.8+(i%3))*s,0,7);ctx.fill()}
+    ctx.restore();
+    const squash=moving?1+Math.sin(walk*2)*0.016:1+Math.sin(S.time*2.1)*0.006;
+    ctx.save();ctx.translate(x+shiftX,y-bobS);ctx.rotate(lean);ctx.scale((flip===0?face:flip)/squash,squash);
     ctx.shadowColor="rgba(6,24,14,.55)";ctx.shadowBlur=10*s;ctx.shadowOffsetY=4*s;
     ctx.drawImage(im,frame*cellW,0,cellW,im.naturalHeight,-dw/2,-dh,dw,dh);
     if(blend>0){ctx.globalAlpha=blend;ctx.drawImage(im,nextFrame*cellW,0,cellW,im.naturalHeight,-dw/2,-dh,dw,dh);ctx.globalAlpha=1}
     ctx.restore();
+    if(S.mode==="play"){ctx.save();ctx.font=`800 ${Math.max(11,13*s)}px 'Noto Sans TC',sans-serif`;ctx.textAlign="center";
+      const nw=ctx.measureText(h.name).width+22;ctx.fillStyle="rgba(6,26,16,.78)";ctx.beginPath();ctx.roundRect(x-nw/2,y-dh-34*s,nw,24*s,12*s);ctx.fill();
+      ctx.strokeStyle=h.aura;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle="#fff6d8";ctx.fillText(h.name,x,y-dh-17*s);ctx.restore()}
     return;
   }
   // 雙腳交替踏步：前腳伸出落下、後腳抬起跟上（畫在衣襬下，只露鞋尖與腳跟）
@@ -1023,23 +1055,31 @@ function drawFirstPerson(t,alpha){
   ctx.fillStyle="#fff3b0";ctx.textAlign="center";ctx.fillText(label,W/2,H*0.16+22);
   // V41 第一視角：精緻袖口、手指與黃銅提燈（角落呈現，不擋中央）
   const swing=Math.sin(S.walk)*(Math.abs(S.vx||0)>24?17:7); // V42 走路擺手幅度隨步伐
-  [[0.055,swing,1],[0.945,-swing,-1]].forEach(hand=>{
-    const hx=W*hand[0],hy=H+24+hand[1],d=hand[2];
+  const hh2=hero(),fp=hh2.fp||["#2a9d8f","#14532d","#f2c9a0"]; // V44 第一視角＝所選角色的手/翅/爪
+  [[0.07,swing,1],[0.93,-swing,-1]].forEach(hand=>{
+    const hx=W*hand[0],hy=H-4+hand[1],d=hand[2];
     const sg=ctx.createLinearGradient(hx-42,hy-70,hx+42,hy+50);
-    sg.addColorStop(0,"#2a9d8f");sg.addColorStop(0.55,"#14532d");sg.addColorStop(1,"#081c15");
+    sg.addColorStop(0,fp[0]);sg.addColorStop(0.55,fp[1]);sg.addColorStop(1,"#081c15");
     ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(hx,hy,40,66,d*0.42,0,7);ctx.fill();
-    ctx.strokeStyle="rgba(255,209,102,.9)";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(hx+d*10,hy-42,30,15,d*0.42,0,7);ctx.stroke();
-    ctx.fillStyle="#f2c9a0";ctx.beginPath();ctx.ellipse(hx+d*22,hy-52,21,16,d*0.42,0,7);ctx.fill();
+    ctx.strokeStyle=hh2.aura;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(hx+d*10,hy-42,30,15,d*0.42,0,7);ctx.stroke();
+    ctx.fillStyle=fp[2];ctx.beginPath();ctx.ellipse(hx+d*22,hy-52,21,16,d*0.42,0,7);ctx.fill();
     ctx.strokeStyle="#d99a6c";ctx.lineWidth=5;ctx.lineCap="round";
     for(let f=0;f<4;f++){ctx.beginPath();ctx.moveTo(hx+d*(12+f*7),hy-60);ctx.quadraticCurveTo(hx+d*(24+f*6),hy-72,hx+d*(34+f*4),hy-62+f*3);ctx.stroke()}
   });
-  // 右下黃銅提燈
-  ctx.save();ctx.translate(W*0.90,H-92-swing*0.55);ctx.rotate(Math.sin(t*2.1)*0.06);
+  // 右下專屬道具：螢光提燈／藍羽羅盤／鐵甲盾緣／跳跳弓／森語法杖
+  if(hh2.id!=="firefly"){ctx.save();ctx.translate(W*0.815,H-112-swing*0.55);ctx.rotate(Math.sin(t*2.1)*0.05);
+    ctx.shadowColor=hh2.aura;ctx.shadowBlur=22;ctx.strokeStyle=hh2.aura;ctx.lineWidth=5;
+    if(hh2.id==="squirrel"){ctx.beginPath();ctx.arc(0,0,44,-1.15,1.15);ctx.stroke();ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(20,-40);ctx.lineTo(20,40);ctx.stroke()}
+    else if(hh2.id==="druid"){ctx.strokeStyle="#5b3a1e";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(6,58);ctx.lineTo(-4,-52);ctx.stroke();ctx.fillStyle="#8fe388";ctx.beginPath();ctx.arc(-5,-60,13,0,7);ctx.fill()}
+    else{ctx.beginPath();ctx.arc(0,0,hh2.id==="pangolin"?46:34,0,7);ctx.stroke();ctx.fillStyle=fp[1];ctx.beginPath();ctx.arc(0,0,hh2.id==="pangolin"?40:28,0,7);ctx.fill();
+      ctx.fillStyle=hh2.aura;ctx.font="800 22px sans-serif";ctx.textAlign="center";ctx.fillText(hh2.id==="magpie"?"✦":"◆",0,8)}
+    ctx.restore()}
+  if(hh2.id==="firefly"){ctx.save();ctx.translate(W*0.815,H-108-swing*0.55);ctx.rotate(Math.sin(t*2.1)*0.06);
   const lg=ctx.createRadialGradient(0,8,2,0,8,54);lg.addColorStop(0,"rgba(255,252,220,.98)");lg.addColorStop(0.45,"rgba(255,209,102,.92)");lg.addColorStop(1,"rgba(160,90,30,.88)");
   ctx.fillStyle=lg;ctx.shadowColor="#ffd166";ctx.shadowBlur=34;ctx.beginPath();ctx.ellipse(0,10,27,36,0,0,7);ctx.fill();ctx.shadowBlur=0;
   ctx.strokeStyle="#6b4a2f";ctx.lineWidth=3;[-16,0,16].forEach(x=>{ctx.beginPath();ctx.ellipse(x*0.45,10,Math.max(5,21-Math.abs(x)),35,0,0,7);ctx.stroke()});
   ctx.fillStyle="#4a3728";ctx.beginPath();ctx.roundRect(-19,-31,38,10,5);ctx.roundRect(-16,42,32,9,4);ctx.fill();
-  ctx.strokeStyle="#4a3728";ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(0,-38,15,Math.PI,0);ctx.stroke();ctx.restore();
+  ctx.strokeStyle="#4a3728";ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(0,-38,15,Math.PI,0);ctx.stroke();ctx.restore()}
   ctx.restore();
 }
 function drawForegroundMoving(t){
@@ -1402,7 +1442,7 @@ function useHint(){
 function showInfo(kind){
   const data={
    how:["玩法與教學目標","教學目標（國中自然）：理解森林溪流、巨木苔蘚與螢火蟲棲地的生態關係，練習情境推理與證據判斷。<br>學習方式：走近動物守護者答題（每位2題共6題），答錯看解說、可用松鼠提示，錯題在結局複習。<br>移動：手機左手按住左半畫面拖曳搖桿（推到底自動衝刺），右手按衝刺鈕；電腦方向鍵／WASD 移動，空白鍵（或 Shift）衝刺。<br>碰到動物出題：走近守護者並停留一下，題目就會出現。每位守護者 2 題，共 6 題。<br>視角：右上角切換第一／第三視角（鍵盤 V），切換有平滑推鏡動畫；第一視角按 W／↑／搖桿上推往前走、S／↓ 後退、A D 側移，衝刺時視野會擴張。題庫共 45 題（每章 15 題），每次隨機抽題並避開最近玩過的題目，選項順序也會洗牌，每次玩都不一樣。<br>收集光種子 +20 分並回復體力；答對 +100，答錯 -30，連擊有加分。<br>開放探索：靠近發光物件或森林居民按「互動」（電腦 E 鍵），完成觀察、分類、配對、節奏與情境抉擇小遊戲，獲得經驗值、圖鑑卡與背包道具；按 Q 或「任務」看支線進度。傳送石可快速往返地圖兩端。<br>松鼠跳跳三階段提示合計 -20 分。<br>答對 4 題以上成功結局。證書依分數分級：750 分以上傳說金級、600 金級、450 銀級、300 銅級、300 以下參與級，結局可下載或自動寄送分級證書。"],
-   map:["地圖（V43 最終版大地圖）","第一章 溪流森林 — 台灣藍鵲博士<br>第二章 巨木苔蘚林 — 穿山甲爺爺<br>第三章 螢火蟲星空林 — 螢火蟲奶奶<br><br>每章地圖約 4400px：沿路有探索石碑、光種子、森林居民、互動物件與傳送石。跟著羅盤、金色光柱與小地圖走；累了就用傳送石快速移動。"],
+   map:["地圖（V44 角色一致版大地圖）","第一章 溪流森林 — 台灣藍鵲博士<br>第二章 巨木苔蘚林 — 穿山甲爺爺<br>第三章 螢火蟲星空林 — 螢火蟲奶奶<br><br>每章地圖約 4400px：沿路有探索石碑、光種子、森林居民、互動物件與傳送石。跟著羅盤、金色光柱與小地圖走；累了就用傳送石快速移動。"],
    quests:["任務日誌",questLogHTML()],
    bag:["守護者背包",bagHTML()],
    codex:["生態圖鑑（真實照片）",`<div class="codex-grid">${[["npc0","台灣藍鵲","台灣特有種，成群合作育雛，長尾羽是招牌。"],["npc1","穿山甲","夜行性，靠嗅覺找白蟻，挖洞翻鬆土壤。"],["npc2","黑翅螢","閃光是求偶訊號，幼蟲需要乾淨潮濕棲地。"],["squirrel","赤腹松鼠","提示角色跳跳的原型，愛吃野果。"]].map(a=>`<figure><canvas class="codex-art" data-photo="${a[0]}" width="420" height="320" role="img" aria-label="${a[1]}"></canvas><figcaption><b>${a[1]}</b><br>${a[2]}</figcaption></figure>`).join("")}</div><p class="hint-text">照片來源：Wikimedia Commons（CC BY／CC BY-SA／CC0），作者與連結見素材來源檔；背景為魚路古道溪流、阿里山森林、螢火蟲夜林。</p>`]
@@ -2061,6 +2101,6 @@ document.querySelectorAll(".action-btn").forEach(b=>b.addEventListener("click",(
   document.querySelectorAll(".action-btn").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");S.action=b.dataset.action;sfx("click")}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.mode==="play"&&!S.quizOpen)togglePause(true)});
 function refreshContinue(){show("continueBtn",!!store.get("forest-save"))}
-window.__forest={S,HEROES,hero,INTRO:()=>INTRO,speakIntro,stopVoice,toggleVoice,voiceOn:()=>voiceOn,showIntro,endIntro,showCharSelect,startGame,openQuiz,answer,nextAfterQuiz,finishGame,toggleView,togglePause,toggleSound,useSkill,useHint,showInfo,showDialogue,nextDlg,save,collectCheck,landmarkCheck,interactCheck,openInteract,closeInteract,completeInteract,gainXP,levelOf,sideQuestText,questLogHTML,bagHTML,INTERACTS,RESIDENTS,worldW,npcX,certCanvas,downloadCert,mailCert,shareResult,setMode,setPlayMode,syncOrientation,isLandscape,viewScale,QUESTIONS:()=>QUESTIONS,chapterPool,certTier,loop:forestLoop,stepGame};
+window.__forest={S,HEROES,hero,INTRO:()=>INTRO,speakIntro,speakHero,previewHero,stopVoice,toggleVoice,voiceOn:()=>voiceOn,showIntro,endIntro,showCharSelect,startGame,openQuiz,answer,nextAfterQuiz,finishGame,toggleView,togglePause,toggleSound,useSkill,useHint,showInfo,showDialogue,nextDlg,save,collectCheck,landmarkCheck,interactCheck,openInteract,closeInteract,completeInteract,gainXP,levelOf,sideQuestText,questLogHTML,bagHTML,INTERACTS,RESIDENTS,worldW,npcX,certCanvas,downloadCert,mailCert,shareResult,setMode,setPlayMode,syncOrientation,isLandscape,viewScale,QUESTIONS:()=>QUESTIONS,chapterPool,certTier,loop:forestLoop,stepGame};
 loadQuestions().then(()=>{refreshContinue();updateHUD();initP5()});
 refreshContinue();updateHUD();makeSeeds();

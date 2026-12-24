@@ -642,3 +642,15 @@ body.quick-mode #controls,body.quick-mode #minimap,body.quick-mode #sideQuest,bo
   .teach-goal{font-size:12px;padding:6px 10px}
   .primary,.secondary{min-height:43px}
 }
+
+/* V44 選角說話動畫＋HUD角色 */
+#heroPill{display:flex;align-items:center;gap:7px;background:rgba(10,38,24,.78);border:1.5px solid #ffd166;border-radius:999px;padding:3px 12px 3px 3px;font-weight:800}
+#heroAvatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.char .speech-bubble{position:absolute;left:8px;right:8px;top:8px;z-index:5;background:rgba(255,251,235,.96);color:#17301f;font-weight:800;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(-8px) scale(.94);pointer-events:none;transition:opacity .18s,transform .18s}
+.char .speech-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:8px solid transparent;border-top-color:rgba(255,251,235,.96);border-bottom:0}
+.char.talking .speech-bubble,.char.sel .speech-bubble{opacity:1;transform:none}
+.char .hero-art{transition:transform .25s;transform-origin:50% 85%}
+.char.talking .hero-art,.char:hover .hero-art,.char:focus-visible .hero-art{animation:heroTalk .62s ease-in-out infinite alternate}
+.char.talking{box-shadow:0 0 0 2px var(--hero-aura,#ffd166),0 22px 44px rgba(0,0,0,.55)}
+@keyframes heroTalk{from{transform:translateY(0) rotate(-1.4deg) scale(1.03)}to{transform:translateY(-9px) rotate(1.4deg) scale(1.09)}}
+@media(prefers-reduced-motion:reduce){.char.talking .hero-art{animation:none}}
