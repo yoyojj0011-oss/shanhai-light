@@ -1478,8 +1478,8 @@ const doorGroup=new THREE.Group();
   new THREE.MeshStandardMaterial({color:0xffd76e,emissive:0xffaa1d,emissiveIntensity:1.8,roughness:.35}));
  rune.position.set(0,4.6,.35);doorGroup.add(rune);
  const door=new THREE.Mesh(new THREE.PlaneGeometry(5.6,8.8),
-  new THREE.MeshStandardMaterial({color:0x2a1f4d,emissive:0x6a4ad8,emissiveIntensity:.85,side:THREE.DoubleSide,transparent:true,opacity:.94,depthWrite:false}));
- door.position.y=4.4;door.name='door';doorGroup.add(door);
+  new THREE.MeshStandardMaterial({color:0x2a1f4d,emissive:0x6a4ad8,emissiveIntensity:.45,side:THREE.DoubleSide,transparent:true,opacity:.45,depthWrite:false}));
+ door.position.y=4.4;door.renderOrder=-5;door.name='door';doorGroup.add(door);
  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.85),
   new THREE.MeshStandardMaterial({color:0xffd76e,emissive:0xffaa1d,emissiveIntensity:2.2,roughness:.25}));
  gem.position.y=10.1;gem.name='gem';doorGroup.add(gem);
@@ -1487,7 +1487,7 @@ const doorGroup=new THREE.Group();
  gemGlow.scale.set(5,5,1);gemGlow.position.y=10.1;doorGroup.add(gemGlow);
  for(let s=0;s<3;s++){const step=new THREE.Mesh(displace(new THREE.BoxGeometry(7.6-s*1.1,.42,1.5,3,1,1),.04,2),stoneMat);
   step.position.set(0,.21+s*.4,2.6-s*.85);step.receiveShadow=true;step.castShadow=true;doorGroup.add(step);}
- doorGroup.position.set(0,groundH(0,-162),-162);scene.add(doorGroup);
+ doorGroup.position.set(0,groundH(0,-186),-186); /* 寶藏門遠離第三區NPC(z=-150)36m，紫平面不再遮擋奶奶 */scene.add(doorGroup);
 }
 
 /* ---------- 角色（HD-2D billboard） ---------- */
@@ -1572,7 +1572,7 @@ function elderSprite(i){
  c.fillStyle='#c9a86a';c.fillRect(64,80,128,12);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
- sp.scale.set(1.02,.51,1);sp.position.set(0,3.2,.32);sp.renderOrder=9;return sp;
+ sp.scale.set(1.02,.51,1);sp.position.set(0,3.2,.32);sp.renderOrder=29;return sp;
 }
 function buildGuardian(i){
  const g=new THREE.Group();
@@ -1594,8 +1594,8 @@ function buildGuardian(i){
   const tc=new THREE.TextureLoader().load(npcPath);tc.colorSpace=THREE.SRGBColorSpace;tc.anisotropy=8;
   tc.wrapS=THREE.ClampToEdgeWrapping;tc.repeat.set(.25,1);
   const m=new THREE.MeshBasicMaterial({map:tc,color:0xffffff,
-   alphaTest:.08,transparent:true,depthWrite:true,side:THREE.DoubleSide});
-  const sp=new THREE.Mesh(ngeo,m);sp.castShadow=(li===0);sp.renderOrder=6+li;sp.frustumCulled=false;body.add(sp);
+   alphaTest:.08,transparent:li===1,depthWrite:true,side:THREE.DoubleSide});
+  const sp=new THREE.Mesh(ngeo,m);sp.castShadow=(li===0);sp.renderOrder=20+li;sp.frustumCulled=false;body.add(sp);
   layers.push({mesh:sp,mat:m,tex:tc});
  }
  const nglow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,
@@ -1608,7 +1608,7 @@ function buildGuardian(i){
  nshadow.renderOrder=2;g.add(nshadow);
  if(i===2){const light=new THREE.PointLight(0xaee87a,26,22,1.8);light.position.set(0,3,1);g.add(light);}
  body.add(elderSprite(i));
-  const label=nameSprite(ZONES[i].guardian);label.scale.set(1.65,.37,1);label.position.y=4.05;label.renderOrder=10;g.add(label);
+  const label=nameSprite(ZONES[i].guardian);label.scale.set(1.65,.37,1);label.position.y=4.05;label.renderOrder=30;g.add(label);
  g.position.set(0,groundH(0,ZONES[i].z),ZONES[i].z);
  g.userData={body,ring,pillar,layers,phase:i*1.7,frame:-1};
  scene.add(g);return g;
@@ -2343,7 +2343,7 @@ function drawMap(c,S,big){
 function drawMinimap(){drawMap(mm,132,false);if(state.mapOpen)drawMap(bmm,640,true);}
 function openBigMap(){
  if(!state.playing)return;state.mapOpen=true;$('bigmap').classList.remove('hidden');
- const _tz=state.guardianDone.findIndex(d=>!d);const targetZ=_tz<0?-162:ZONES[_tz].z;
+ const _tz=state.guardianDone.findIndex(d=>!d);const targetZ=_tz<0?-186:ZONES[_tz].z;
  const dist=Math.round(Math.hypot(player.pos.x,targetZ-player.pos.z));
  const targetName=_tz<0?'寶藏之門':ZONES[_tz].guardian;
  $('bigmap-hint').textContent='目標：'+targetName+'（約 '+dist+' 公尺，往地圖上方走）'
@@ -2475,7 +2475,7 @@ function tick(dt){
    else if(d>4.6){sg.near=false;if(signPopIdx===i)closeSignPop();}
   });
   /* 羅盤 */
-  const _tz=state.guardianDone.findIndex(d=>!d);const targetZ=_tz<0?-162:ZONES[_tz].z;
+  const _tz=state.guardianDone.findIndex(d=>!d);const targetZ=_tz<0?-186:ZONES[_tz].z;
   const dx=0-player.pos.x,dz=targetZ-player.pos.z;
   const dist=Math.round(Math.hypot(dx,dz));
   const worldAng=Math.atan2(dx,-dz);
