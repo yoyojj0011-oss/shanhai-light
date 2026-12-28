@@ -1527,7 +1527,7 @@ function buildHero(hero){
  const pool=new THREE.Mesh(new THREE.CircleGeometry(1.25,24),
   new THREE.MeshBasicMaterial({map:glowTex,color:0xffe9a8,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));
  pool.rotation.x=-Math.PI/2;pool.position.y=.045;pool.renderOrder=2;g.add(pool);
- const label=nameSprite(hero.name);label.scale.set(2.9,.64,1);label.position.y=3.0;g.add(label);
+ const label=nameSprite(hero.name);label.scale.set(2.1,.46,1);label.position.y=2.92;label.renderOrder=10;g.add(label);
  g.userData={body,label,tex:texes.back,texes,mat:layers[0].mat,sprite:layers[0].mesh,layers,
   dir:'back',shadow,glow,flip:1,frame:0,dist:0,phase:0,prevX:null,prevZ:null,
   speedSm:0,gait:0,settle:1,lastFrame:0,lean:0,angVel:0,prevAngle:Math.PI,landT:0,wasGrounded:true,stepCount:0,thetaDeg:0};
@@ -1569,8 +1569,8 @@ function buildGuardian(i){
  const ring=part(new THREE.TorusGeometry(2.5,.09,8,40),mat(0xffd76e,.35,0x996600),0,.14,0);
  ring.rotation.x=Math.PI/2;ring.castShadow=false;g.add(ring);
  const pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.3,17,14,1,true),
-  new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
- pillar.position.y=8.5;g.add(pillar);
+  new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ pillar.position.y=8.5;pillar.renderOrder=1;g.add(pillar);
  const altar=part(displace(new THREE.CylinderGeometry(2.1,2.65,.75,13),.05,2),stoneMat,0,.37,0);g.add(altar);
  const altar2=part(displace(new THREE.CylinderGeometry(2.75,3.25,.42,13),.05,2),stoneMat,0,.16,0);g.add(altar2);
  /* NPC 與主角同一套重畫立繪：walk 圖集正面 4 幀，雙圖層 crossfade 逐幀待機/說話 */
@@ -1584,22 +1584,22 @@ function buildGuardian(i){
  const layers=[];
  for(let li=0;li<2;li++){
   const tc=npcTex.clone();tc.needsUpdate=true;tc.repeat.set(.25,1);
-  const m=new THREE.MeshLambertMaterial({map:tc,color:0xb8a898,emissive:0xd8cfc0,emissiveMap:tc,
-   emissiveIntensity:.62,alphaTest:.05,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  const m=new THREE.MeshBasicMaterial({map:tc,color:0xffffff,
+   alphaTest:.08,transparent:true,depthWrite:true,side:THREE.DoubleSide});
   const sp=new THREE.Mesh(ngeo,m);sp.castShadow=(li===0);sp.renderOrder=6+li;body.add(sp);
   layers.push({mesh:sp,mat:m,tex:tc});
  }
  const nglow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,
-  color:[0x6ab8ff,0xffc98a,0xaee87a][i],transparent:true,opacity:.4,
+  color:[0x6ab8ff,0xffc98a,0xaee87a][i],transparent:true,opacity:.2,
   depthWrite:false,blending:THREE.AdditiveBlending}));
- nglow.scale.set(3.9,3.9,1);nglow.position.y=1.65;body.add(nglow);
+ nglow.scale.set(3.0,3.0,1);nglow.position.set(0,1.65,-.45);nglow.renderOrder=3;body.add(nglow);
  const nshadow=new THREE.Mesh(new THREE.CircleGeometry(.92,24),
   new THREE.MeshBasicMaterial({map:glowTex,color:0x02120a,transparent:true,opacity:.55,depthWrite:false}));
  nshadow.rotation.x=-Math.PI/2;nshadow.position.y=.78;nshadow.scale.set(1,.62,1);
  nshadow.renderOrder=2;g.add(nshadow);
  if(i===2){const light=new THREE.PointLight(0xaee87a,26,22,1.8);light.position.set(0,3,1);g.add(light);}
  body.add(elderSprite(i));
-  const label=nameSprite(ZONES[i].guardian);label.scale.set(3.5,.76,1);label.position.y=4.28;g.add(label);
+  const label=nameSprite(ZONES[i].guardian);label.scale.set(2.25,.5,1);label.position.y=4.12;label.renderOrder=10;g.add(label);
  g.position.set(0,groundH(0,ZONES[i].z),ZONES[i].z);
  g.userData={body,ring,pillar,layers,phase:i*1.7,frame:-1};
  scene.add(g);return g;
@@ -1633,6 +1633,41 @@ const stones=[];
 });
 
 /* 互動展示牌：碰到/靠近自動跳出說明彈窗（非全螢幕、不唸語音、不與字幕重複） */
+/* 展示牌牌面：標題＋插圖＋說明直接畫在牌子上，不再空白 */
+function signFaceTexture(sg,i){
+ const cv=document.createElement('canvas');cv.width=640;cv.height=340;const c=cv.getContext('2d');
+ c.fillStyle='#f6e7c3';c.fillRect(0,0,640,340);
+ c.strokeStyle='#8a5a33';c.lineWidth=14;c.strokeRect(7,7,626,326);
+ const sky=c.createLinearGradient(0,70,0,235);sky.addColorStop(0,'#123f2c');sky.addColorStop(1,'#1d6b45');
+ c.fillStyle=sky;c.fillRect(28,78,584,152);
+ c.fillStyle='#ffe9a8';c.beginPath();c.arc(548,112,24,0,7);c.fill();
+ for(let n=0;n<26;n++){c.globalAlpha=.5+((n*29)%10)/20;c.beginPath();c.arc(50+(n*197)%540,92+(n*53)%70,2.4,0,7);c.fill();}
+ c.globalAlpha=1;
+ const tree=(x,h,col)=>{c.fillStyle='#4a3220';c.fillRect(x-6,230-h,12,h);c.fillStyle=col;
+  [[0,-h,44],[-30,-h+34,32],[30,-h+34,32]].forEach(([dx,dy,r])=>{c.beginPath();c.arc(x+dx,230+dy,r,0,7);c.fill();});};
+ tree(90,120,'#14532d');tree(160,92,'#1b6b3a');tree(492,104,'#14532d');tree(560,82,'#1b6b3a');
+ c.fillStyle='#0a2e1e';c.fillRect(28,214,584,16);
+ if(i===0||i===3){c.strokeStyle='#7fd4ff';c.lineWidth=9;c.beginPath();
+  for(let x=28;x<=612;x+=8)c.lineTo(x,222+Math.sin(x/42)*5);c.stroke();}
+ if(i===3){for(let n=0;n<22;n++){c.fillStyle='#ffe97a';c.beginPath();c.arc(70+(n*149)%500,120+(n*67)%95,4,0,7);c.fill();}}
+ if(i===2){c.save();c.translate(320,218);c.rotate(-.16);c.fillStyle='#6b4423';c.fillRect(-150,-16,300,32);
+  c.fillStyle='#c9a86a';c.beginPath();c.arc(150,0,16,0,7);c.fill();c.restore();
+  c.fillStyle='#e8dcc0';[[250,196],[300,188],[356,198]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,13,Math.PI,0);c.fill();c.fillRect(x-4,y,8,14);});}
+ if(i===4){c.strokeStyle='#d64545';c.lineWidth=13;c.beginPath();c.arc(320,152,52,0,7);c.stroke();
+  c.beginPath();c.moveTo(283,189);c.lineTo(357,115);c.stroke();
+  c.fillStyle='#3f7a4a';c.beginPath();c.ellipse(320,158,34,22,0,0,7);c.fill();}
+ if(i===5){c.fillStyle='#d9c9a3';c.beginPath();c.moveTo(292,230);c.lineTo(348,230);c.lineTo(332,150);c.lineTo(308,150);c.closePath();c.fill();
+  c.fillStyle='#c75b39';c.fillRect(398,176,44,52);c.fillStyle='#8a3b22';c.fillRect(398,176,44,14);}
+ if(i===1){c.fillStyle='#57a85a';for(let n=0;n<16;n++){c.beginPath();c.arc(220+n*13,222-((n*37)%16),17,Math.PI,0);c.fill();}
+  c.strokeStyle='#9fd8ff';c.lineWidth=4;for(let n=0;n<14;n++){const x=200+n*18;c.beginPath();c.moveTo(x,96);c.lineTo(x-8,126);c.stroke();}}
+ c.fillStyle='#173d2a';c.font='bold 44px "PingFang TC","Microsoft JhengHei",sans-serif';
+ c.textAlign='center';c.textBaseline='middle';c.fillText(sg.title,320,44);
+ c.fillStyle='#3a2c1c';c.font='25px "PingFang TC","Microsoft JhengHei",sans-serif';
+ const words=sg.body;let line='',ly=262;
+ for(const ch of words){if(c.measureText(line+ch).width>560){c.fillText(line,320,ly);ly+=32;line=ch;if(ly>326)break;}else line+=ch;}
+ if(line&&ly<=326)c.fillText(line,320,ly);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
+}
 const SIGNS=[
  {x:-4.5,z:-24,title:'溪流的守護牆',body:'溪邊的植被帶像一面牆，能過濾泥沙、穩定水溫。沒有它，溪水會變濁，魚蝦和水生昆蟲就失去家。'},
  {x:4.5,z:-44,title:'苔蘚是森林的海綿',body:'苔蘚能吸住大量雨水慢慢釋放，讓土壤保持濕潤，也給小蟲、蛙類一個躲藏和產卵的地方。'},
@@ -1641,15 +1676,18 @@ const SIGNS=[
  {x:-4.5,z:-126,title:'請勿放生',body:'把外來種動物放進森林，會排擠甚至吃掉原生生物。真正的善心，是不要讓牠們流落野外。'},
  {x:4.5,z:-146,title:'無痕森林',body:'帶走垃圾、不餵食野生動物、走在既有步道上。我們輕輕來，森林就能自己慢慢修復。'}];
 const signs=[];
-SIGNS.forEach(sg=>{
+SIGNS.forEach((sg,si)=>{
  const g=new THREE.Group();
  const wood=mat(0x8a5a33,.9),woodDark=mat(0x6b4423,.92);
  [-0.85,0.85].forEach(dx=>g.add(part(new THREE.CylinderGeometry(.09,.11,1.7,8),woodDark,dx,.85,0)));
  const board=part(new THREE.BoxGeometry(2.3,1.35,.12),wood,0,1.75,0);g.add(board);
  const face=part(new THREE.BoxGeometry(2.05,1.1,.05),mat(0xf3e3bb,.85),0,1.75,.07);g.add(face);
+ const faceArt=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.06),
+  new THREE.MeshBasicMaterial({map:signFaceTexture(sg,si)}));
+ faceArt.position.set(0,1.75,.105);g.add(faceArt);
  const roof=part(new THREE.BoxGeometry(2.6,.12,.7),woodDark,0,2.55,0);roof.rotation.x=.28;g.add(roof);
  const lamp=part(new THREE.OctahedronGeometry(.16),mat(0xffd98a,.3,0xffaa33),0,2.32,.28);g.add(lamp);
- const label=nameSprite(sg.title);label.scale.set(2.9,.64,1);label.position.y=3.15;g.add(label);
+ const label=nameSprite(sg.title);label.scale.set(1.85,.41,1);label.position.y=2.92;label.renderOrder=10;g.add(label);
  g.position.set(sg.x,groundH(sg.x,sg.z),sg.z);
  g.rotation.y=sg.x>0?-.45:.45;scene.add(g);
  signs.push({...sg,g,lamp,read:false,near:false});
