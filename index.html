@@ -2172,17 +2172,21 @@ function downloadCert(){
  toast('證書已下載；手機沒反應請長按證書圖片儲存',3600);
 }
 $('btn-cert').addEventListener('click',downloadCert);
-const CERT_MAIL_ENDPOINT=''; // Apps Script 部署後填入 /exec 網址
+const CERT_MAIL_ENDPOINT='https://script.google.com/macros/s/AKfycbwLDT3U4oZMAtxSeAFsOEaV2XoU_3JLmyIYzCZsqA3o3IJNjaAW3bChcwPD56DVmO0/exec'; // Apps Script 部署後填入 /exec 網址
 $('btn-cert-mail').addEventListener('click',async()=>{
  const email=($('cert-email').value||'').trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('請先輸入正確的 Email',3000);return;}
  if(!CERT_MAIL_ENDPOINT){toast('寄信服務尚未設定完成，改為下載證書',3600);downloadCert();return;}
+ const btn=$('btn-cert-mail');if(btn.disabled)return;btn.disabled=true;const oldText=btn.textContent;btn.textContent='寄送中…';
  try{const[grade]=gradeOf(state.score);
-  const res=await fetch(CERT_MAIL_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),20000);
+  const res=await fetch(CERT_MAIL_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl.signal,
    body:JSON.stringify({email,name:($('cert-name').value||'森林守護者').trim(),grade,score:state.score,
     keys:state.keys,correct:state.correct,action:certAction,imageBase64:drawCert().toDataURL('image/png').split(',')[1]})});
-  toast(res.ok?'證書已寄出，請查收信箱':'寄送失敗，改為下載證書',3600);if(!res.ok)downloadCert();
- }catch(e){toast('寄送失敗，改為下載證書',3600);downloadCert();}
+  clearTimeout(timer);let ok=res.ok;try{const j=await res.json();ok=!!j.ok;}catch(_){}
+  toast(ok?'證書已寄出，請查收信箱（含垃圾信匣）':'寄送失敗，改為下載證書',4000);if(!ok)downloadCert();
+ }catch(e){toast('寄送失敗（網路或逾時），改為下載證書',4000);downloadCert();}
+ finally{btn.disabled=false;btn.textContent=oldText;}
 });
 $('btn-share').addEventListener('click',async()=>{
  const st=$('share-status');st.textContent='分享準備中…';
