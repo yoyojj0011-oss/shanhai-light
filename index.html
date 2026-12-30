@@ -924,7 +924,7 @@ const keysDown={}; const joyVec={x:0,y:0}; let sprintTouch=false;
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
 const TESTMODE=/[?&](autotest|btntest|shot)=/.test(location.search);
 const renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:!TESTMODE,powerPreference:'high-performance'});
-let pixelRatio=TESTMODE?.6:Math.min(devicePixelRatio,isMobile?1.25:1.75);renderer.setPixelRatio(pixelRatio);
+let pixelRatio=TESTMODE?.6:Math.min(devicePixelRatio,isMobile?1.15:1.5); /* P0 DPR上限 */renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.34;
@@ -938,7 +938,7 @@ camera.position.set(0,7,26);
 const hemi=new THREE.HemisphereLight(0xbfe3ff,0x1e4630,.92); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe0a3,2.5);
 sun.position.set(38,52,18); sun.castShadow=true;
-sun.shadow.mapSize.set(isMobile?768:2048,isMobile?768:2048);if(isMobile)renderer.shadowMap.autoUpdate=false;
+sun.shadow.mapSize.set(isMobile?512:1024,isMobile?512:1024); /* P0 陰影降載 */if(isMobile)renderer.shadowMap.autoUpdate=false;
 sun.shadow.camera.left=-36;sun.shadow.camera.right=36;sun.shadow.camera.top=36;sun.shadow.camera.bottom=-36;
 sun.shadow.camera.far=160; sun.shadow.bias=-0.0004; sun.shadow.normalBias=.03; sun.shadow.radius=4;
 scene.add(sun); scene.add(sun.target);
@@ -2380,9 +2380,13 @@ function animate(){requestAnimationFrame(animate);const raw=clock.getDelta();
   if(avg>30){if(pixelRatio>1){pixelRatio=Math.max(1,pixelRatio-.25);renderer.setPixelRatio(pixelRatio);}
    else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}}
   else if(avg>20&&pixelRatio>1){pixelRatio=Math.max(1,pixelRatio-.15);renderer.setPixelRatio(pixelRatio);}
-  else if(avg<11&&pixelRatio<Math.min(devicePixelRatio,isMobile?1.25:1.75)){pixelRatio=Math.min(Math.min(devicePixelRatio,isMobile?1.25:1.75),pixelRatio+.1);renderer.setPixelRatio(pixelRatio);}}
- tick(Math.min(raw,.05));}
-function tick(dt){
+  else if(avg<11&&pixelRatio<Math.min(devicePixelRatio,isMobile?1.15:1.5)){pixelRatio=Math.min(Math.min(devicePixelRatio,isMobile?1.15:1.5),pixelRatio+.1);renderer.setPixelRatio(pixelRatio);}}
+ /* P0 固定時間步長 60Hz，最多3步防螺旋，僅最後一步渲染 */
+ window.__p0Acc=(window.__p0Acc||0)+Math.min(raw,.12);let _steps=0;
+ while(window.__p0Acc>=1/60&&_steps<3){window.__p0Acc-=1/60;_steps++;tick(1/60,window.__p0Acc<1/60||_steps===3);}
+ if(_steps===3)window.__p0Acc=0;
+ window.__p0Stats={steps:_steps,acc:window.__p0Acc};}
+function tick(dt,doRender=true){
  elapsed+=dt;frameNo++;
  if(isMobile&&renderer.shadowMap.enabled&&!renderer.shadowMap.autoUpdate&&frameNo%4===0)renderer.shadowMap.needsUpdate=true;
  /* 環境動畫 */
@@ -2527,9 +2531,13 @@ function tick(dt){
   u.dir=(wDir<.5?dirA:dirB)[0];
   u.flip=(u.dir==='back'||u.dir==='front')?1:flipSign;
   /* 幀混合：每幀後段35%與下一幀crossfade，4幀變8幀感；停步收勢回第0幀 */
-  const frameFloat=((u.phase%1)+1)%1*4;
-  let frameA=Math.floor(frameFloat)%4,frameB=(frameA+1)%4;
-  let wf=clamp((frameFloat-Math.floor(frameFloat)-.62)/.38,0,1);wf=wf*wf*(3-2*wf);
+  /* P0 8相位步態：4張原圖 x 每幀前/後半 crossfade = 8個等效相位，步頻由實際距離驅動防滑步 */
+  const phase8=(((u.phase%1)+1)%1)*8;
+  const sub=Math.floor(phase8)%8;
+  let frameA=Math.floor(sub/2)%4,frameB=(frameA+1)%4;
+  const subFrac=phase8-Math.floor(phase8);
+  let wf=(sub%2===0)?clamp(subFrac*.35,0,1):clamp(.35+subFrac*.65,0,1);
+  wf=wf*wf*(3-2*wf);u.phase8=sub;
   if(!player.grounded){const ap=(elapsed*7)%4;frameA=Math.floor(ap);frameB=(frameA+1)%4;const af=ap-Math.floor(ap);wf=clamp((af-.5)/.5,0,1);wf=wf*wf*(3-2*wf);} /* 空中逐幀循環 */
   else if(u.settle>0){const talking=window.__talkingUntil&&performance.now()<window.__talkingUntil;
    const idleSeq=talking?[0,1,2,1]:[0,1,0,2],idleRate=talking?5.2:1.35;
@@ -2565,6 +2573,8 @@ function tick(dt){
   const bob=moving||u.gait>.05?Math.pow(Math.abs(Math.sin(u.phase*Math.PI*2)),1.4)*bobAmp
                               :Math.sin(elapsed*2.1)*.03;
   const talkingNow=window.__talkingUntil&&performance.now()<window.__talkingUntil;
+  u.body.position.x=Math.sin(u.phase*Math.PI*2)*.038*u.gait; /* P0 重心左右擺 */
+  u.body.rotation.x=clamp(u.speedSm/9,0,1)*.045*u.gait; /* P0 前傾 */
   u.body.position.y=bob-u.landT*.07+(talkingNow?Math.abs(Math.sin(elapsed*9))*.07:0);
   u.body.rotation.z=Math.sin(u.phase*Math.PI*2)*.042*u.gait+u.lean
                     +(u.gait<.05?Math.sin(elapsed*1.6)*.012:0);
@@ -2613,7 +2623,7 @@ function tick(dt){
  sun.target.position.copy(player.pos);
  sky.position.copy(camera.position);
  moodAt(player.pos.z);
- if(!TESTMODE||/[?&]shot=/.test(location.search))renderer.render(scene,camera);
+ if(doRender&&(!TESTMODE||/[?&]shot=/.test(location.search)))renderer.render(scene,camera);
 }
 animate();
 $('loading').style.display='none';
@@ -2935,6 +2945,31 @@ button{min-height:44px;min-width:44px}
    halo.style.cssText+=`;left:${r.left-ir.left-r.width*.22}px;top:${r.top-ir.top-r.height*.22}px;width:${r.width*1.44}px;height:${r.height*1.44}px`;};
   new MutationObserver(place).observe(intro,{attributes:true,attributeFilter:['class']});
   addEventListener('resize',place);setInterval(()=>{if(!intro.classList.contains('hidden'))place();},1200);}catch(e){}
+})();
+</script>
+<style id="p0-style">
+button,.hero-card,.opt{min-height:48px;min-width:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition:transform .1s ease,filter .1s ease,background .1s ease!important}
+button:active,.hero-card:active,.opt:active,button.p0-pressed{transform:scale(.94)!important;filter:brightness(1.3)!important}
+button.p0-locked{pointer-events:none;filter:brightness(1.15)}
+</style>
+<script id="p0-buttons">
+(function(){
+ var last={};
+ document.addEventListener('pointerdown',function(e){
+   var b=e.target.closest('button,.hero-card,.opt');if(!b)return;
+   b.classList.add('p0-pressed');if(navigator.vibrate)navigator.vibrate(8);
+   setTimeout(function(){b.classList.remove('p0-pressed')},110);
+ },true);
+ document.addEventListener('click',function(e){
+   var b=e.target.closest('button,.opt');if(!b)return;
+   if(b.id==='btn-jump'||b.id==='btn-sprint'||b.id==='btn-next')return; /* 連續/流程鍵不鎖 */ /* 連續操作鍵不鎖 */
+   var key=b.id||b.textContent.trim().slice(0,20),now=performance.now();
+   if(last[key]&&now-last[key]<280){e.preventDefault();e.stopImmediatePropagation();return;}
+   last[key]=now;b.classList.add('p0-locked');
+   setTimeout(function(){b.classList.remove('p0-locked')},280);
+ },true);
+ window.__p0Buttons=true;
 })();
 </script>
 </body>
