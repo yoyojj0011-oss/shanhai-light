@@ -1235,9 +1235,11 @@ function reduce(s,d,event){
 }
 function replay(d){const s=base(d);for(const event of d.events)if(!reduce(s,d,event))throw Error('存檔順序錯誤');return s;}
 let run=null,state=null,world=null,screen='TITLE',overlay='',opening=false,storageOK=true,conflict=false;
-let stamp=null,backupUsed=false,oldSave=false,lastSave=0,lastPos='';
+let stamp=null,backupUsed=false,oldSave=false,lastSave=0,lastPos='',clearingSave=false;
 function readRaw(k){try{return localStorage.getItem(k);}catch{storageOK=false;return null;}}
 function writeRaw(k,v){try{localStorage.setItem(k,v);return true;}catch{storageOK=false;return false;}}
+function clearSave(){clearingSave=true;try{for(const k of [SAVE,BACK,'shanhai3d-save'])localStorage.removeItem(k);}catch{storageOK=false;}run=null;state=null;stamp=null;backupUsed=false;oldSave=false;}
+function restartGame(){clearSave();const url=new URL(location.href);url.searchParams.delete('new');location.replace(url.toString());}
 function restore(){
  stamp=readRaw(SAVE);oldSave=!!readRaw('shanhai3d-save');backupUsed=false;conflict=false;
  for(const key of [SAVE,BACK]){try{const d=JSON.parse(key===SAVE?stamp:readRaw(key));if(!d)continue;
@@ -1245,7 +1247,7 @@ function restore(){
  state=null;run=null;return false;
 }
 function persist(fresh=false){
- if(!run||conflict)return;
+ if(clearingSave||!run||conflict)return;
  if(world&&canMove())run.pos=world.pos();
  const raw=JSON.stringify(run);if(raw===stamp&&!fresh)return;
  if(readRaw(SAVE)!==stamp){conflict=true;notice('另一個分頁已更新存檔，本頁暫停寫入。請回首頁讀取最新進度。',6000);return;}
@@ -2630,7 +2632,7 @@ function home(){
  ${btn('art',icon('expand'),'icon viewArt','aria-label="看完整封面" title="看完整封面"')}<div class="poster"><svg class="crest" viewBox="0 0 100 66" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 54L29 29L40 40M76 54L50 13L24 54M67 39L75 31L96 54M12 59H88M36 64H64M50 0V8M28 12L34 18M72 12L66 18 M42 47L50 29L58 47L50 54Z"/><path fill="currentColor" d="M20 20L22 25L27 27L22 29L20 34L18 29L13 27L18 25Z"/></svg>
  <div><h1 class="logo" tabindex="-1">山海光點</h1><div class="emblem serif">森林守護任務</div></div>
  <p>循著螢光，找回七把鑰匙</p>
- <div class="cta">${resume}${btn('new',run?'展開新旅程':'開始冒險 '+icon('arrow'),run?'':'primary')}</div>
+ <div class="cta">${resume}${btn('new',run?'展開新旅程':'開始冒險 '+icon('arrow'),run?'':'primary')}${run?btn('restart','重新開始'):''}</div>
  <nav class="nav">${btn('help',icon('compass')+'玩法')}${btn('journal',icon('book')+'圖鑑')}${btn('settings',icon('settings')+'設定')}</nav>
  ${msg?note(msg):''}</div></div>`,null);
 }
@@ -2796,13 +2798,14 @@ function openSheet(kind,data={}){
   '<p>探索時左手推搖桿，右手拖曳畫面轉向。推到底會衝刺。走近石碑與展示牌再按互動，或點「直達目標」。快速任務省略走路與採集。點左上角夥伴可查看圖鑑。</p><p>鍵盤用 WASD 或方向鍵移動，Shift 衝刺，空白鍵跳躍，E 互動，V 切視角，M 地圖，L 圖鑑，Esc 暫停或返回，1–4 選答案。</p><p>首答正確 +100，答錯 −30，提示 −20，最低 0 分。訂正不另加分。每區實作 +50，首次理由正確 +20。遷移首答正確 +60。結局依最低棲地分數分級。</p>'+btn('close','知道了','primary');
  }else if(kind==='pause'){
   title='旅程暫停';content=note(state.hero.name+' · '+state.score+' 分　鑰匙 '+state.keys+'/7',!storageOK||conflict?'此分頁未能儲存進度。':'進度保存在本機。')+btn('close','繼續旅程','primary')+row(btn('settings','設定'),btn('journal','圖鑑'),btn('help','玩法'))+
-   (['FIELD','GATE'].includes(screen)&&!lite&&run.mode==='explore'?row(btn('map','地圖'),btn('view','切換視角'),btn('lite','文字導覽'))+(run.hero==='squirrel'&&state.uses<2&&screen==='FIELD'?btn('rest','回滿體力 · 剩 '+(2-state.uses)):''):'')+btn('home','返回首頁');
+   (['FIELD','GATE'].includes(screen)&&!lite&&run.mode==='explore'?row(btn('map','地圖'),btn('view','切換視角'),btn('lite','文字導覽'))+(run.hero==='squirrel'&&state.uses<2&&screen==='FIELD'?btn('rest','回滿體力 · 剩 '+(2-state.uses)):''):'')+row(btn('home','返回首頁'),btn('restart','重新開始'));
  }else if(kind==='map'){
   title='森林路線';hide('bigmap-canvas',false);world.map();
   content=note('下一站 · '+currentTarget().name,'溪流森林 → 巨木苔蘚林 → 螢火蟲星空林 → 寶藏之門')+'<p>金點為光種子，圓點為石碑，方塊為展示牌。白色箭頭是你的所在位置。</p>'+btn('travel','直達目前目標','primary');
  }else if(kind==='settings'){title='遊戲設定';content=settings();}
  else if(kind==='journal'){title='生態圖鑑';content=journal();}
  else if(kind==='object'){title=data.title;content=note(data.award?'初次發現　+'+data.award+' 分':'已讀過此處',data.body)+btn('close','繼續探索','primary');}
+ else if(kind==='restart'){title='重新開始？';content='<p>會清除這台裝置上的遊戲存檔，回到全新開始。設定會保留，清除後無法復原。</p>'+row(btn('close','保留進度'),btn('confirmRestart','清除存檔並重新開始','primary'));}
  else if(kind==='replace'){title='展開新旅程？';content='<p>按下新一局的開始按鈕後，舊旅程與成果就會被取代。需要留存的報告可先在成果頁下載。</p>'+row(btn('close','保留進度'),btn('confirm','選擇新夥伴','primary'));}
  else if(kind==='review'){title='錯題再練習';content=reviewView();}
  $('sheetTitle').textContent=title;sheetBody.innerHTML=content;
@@ -2987,7 +2990,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b||!b.isConnected||b.disabled||opening)return;
  const action=b.dataset.act,v=Number(b.dataset.v);
  if(overlay&&!sheet.contains(b))return;
- if(e.detail&&lastAction===action&&performance.now()-lastTime<240&&['next','interact','leave','new','start','activate','open','answer','reason'].includes(action))return;
+ if(e.detail&&lastAction===action&&performance.now()-lastTime<240&&['next','interact','leave','new','restart','confirmRestart','start','activate','open','answer','reason'].includes(action))return;
  lastAction=action;lastTime=performance.now();
  audioStart();
  if(toSheet.includes(action)){openSheet(action);return;}
@@ -2995,6 +2998,8 @@ document.addEventListener('click',e=>{
   case 'close':closeSheet();return;
   case 'home':closeSheet(false);home();return;
   case 'new':if(run)openSheet('replace');else intro();return;
+  case 'restart':openSheet('restart');return;
+  case 'confirmRestart':restartGame();return;
   case 'confirm':closeSheet(false);intro();return;
   case 'pick':pick();return;
   case 'intro':intro();return;
@@ -3079,6 +3084,7 @@ $('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();if(world){
 $('pause').innerHTML=icon('pause');
 if(new URLSearchParams(location.search).has('dev')){const meter=document.createElement('div');meter.id='perf';$('hud').append(meter);}
 document.documentElement.style.setProperty('--art','url("'+asset('assets/cover')+'")');
+if(new URLSearchParams(location.search).get('new')==='1'){clearSave();clearingSave=false;const url=new URL(location.href);url.searchParams.delete('new');history.replaceState(null,'',url.toString());}
 setStyles();home();
 
 
