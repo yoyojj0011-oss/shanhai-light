@@ -29,7 +29,7 @@ bg-night — Quit007 https://creativecommons.org/licenses/by-sa/3.0/
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05202a">
-<title>山海光點 · 森林守護任務 P3.1</title>
+<title>山海光點 · 森林守護任務 P3.1 畫風統一預覽</title>
 <style>
 :root{color-scheme:dark;--gold:#ffda8b;--mint:#91edd9;--ink:#f5f6ea;--dim:#bed4d4;--line:#416369;--panel:#082730;--soft:#113540;--red:#ffbda7;--pad:clamp(16px,4vw,32px);--top:max(12px,env(safe-area-inset-top));--bot:max(14px,env(safe-area-inset-bottom));--lt:max(12px,env(safe-area-inset-left));--rt:max(12px,env(safe-area-inset-right));font:16px/1.55 system-ui,"PingFang TC","Noto Sans TC",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -3088,5 +3088,48 @@ if(new URLSearchParams(location.search).get('new')==='1'){clearSave();clearingSa
 setStyles();home();
 
 
+</script>
+
+<style id="unified-art">
+/* 畫風統一預覽：深青＋金，開場/選角/遊戲內同一套 */
+:root{--gold:#ffda8b;--mint:#91edd9;--panel:#082730;--soft:#113540;--line:#8a7a4a}
+body{font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif;background:#041c25}
+h1,h2,h3,.logo,.emblem,#hudStats,.roleName{font-family:"Songti TC","Noto Serif TC","Noto Serif CJK TC",serif;letter-spacing:.04em}
+button{border-radius:999px!important;border:1px solid #c9a95c88!important;background:linear-gradient(160deg,#113540,#082730)!important;color:#f5f6ea;box-shadow:0 4px 14px #0006}
+button.primary,.primary{background:linear-gradient(#ffe6a6,#efbc61)!important;color:#172b30!important;border-color:#ffe7a9!important}
+.card,.prologue,.casting,dialog,.sheet{background:linear-gradient(155deg,#103844f5,#061e29fd 67%)!important;border:1px solid #9a9673!important;border-radius:20px!important;box-shadow:0 18px 50px #0009}
+#badge{background:#05222eec!important;border:1px solid #c9a95c!important;padding:5px 16px 5px 6px!important}
+#hero-dot{width:54px!important;height:54px!important;border:2px solid var(--gold)!important;box-shadow:0 0 0 3px #082730,0 0 16px #ffda8b66;background-position:50% 18%!important}
+#hero-name{color:var(--gold);font-weight:800;font-size:.92rem;margin-right:2px}
+#aim,.controls button,#joy{border-color:#c9a95c88!important;background:#041d29e6!important}
+#forest-transition{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;transition:opacity .45s ease;background:linear-gradient(180deg,#031b23cc,#041c25ee),var(--forest-art) center/cover no-repeat;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#fff2c9}
+#forest-transition.on{opacity:1}
+#forest-transition .t{font-family:"Songti TC","Noto Serif TC",serif;font-size:clamp(28px,7vw,52px);letter-spacing:.18em;text-shadow:0 4px 24px #000}
+#forest-transition .s{color:var(--mint);letter-spacing:.3em;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){#forest-transition{transition:none}}
+</style>
+<script id="unified-art-js">
+(function(){
+ var names={magpie:'藍羽',pangolin:'鐵甲',firefly:'螢光',squirrel:'跳跳',druid:'森語'};
+ var ov=document.createElement('div');ov.id='forest-transition';ov.setAttribute('aria-hidden','true');
+ ov.innerHTML='<div class="s">山 海 光 點</div><div class="t">進入森林</div><div class="s">跟著光點走</div>';
+ document.body.appendChild(ov);
+ try{var art=(window.__A||{})['assets/bg-stream.jpg']||(window.__A||{})['assets/cover'];if(art)ov.style.setProperty('--forest-art','url("'+art+'")');}catch(e){}
+ document.addEventListener('click',function(e){
+   var b=e.target.closest&&e.target.closest('[data-act="start"],[data-act="continue"]');
+   if(!b)return;ov.classList.add('on');setTimeout(function(){ov.classList.remove('on')},1100);
+ },true);
+ function chip(){
+   var badge=document.getElementById('badge'),dot=document.getElementById('hero-dot');
+   if(!badge||!dot||document.getElementById('hero-name'))return;
+   var n=document.createElement('span');n.id='hero-name';dot.after(n);
+ }
+ function sync(){
+   chip();var n=document.getElementById('hero-name');if(!n)return;
+   try{var raw=localStorage.getItem('shanhai:trail:6');var id=raw&&JSON.parse(raw).hero;if(names[id])n.textContent=names[id];}catch(e){}
+ }
+ new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden']});
+ sync();
+})();
 </script>
 </body></html>
