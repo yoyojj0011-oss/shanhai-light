@@ -3126,7 +3126,7 @@ button.primary,.primary{background:linear-gradient(#ffe6a6,#efbc61)!important;co
  }
  function sync(){
    chip();var n=document.getElementById('hero-name');if(!n)return;
-   try{var raw=localStorage.getItem('shanhai:trail:6');var id=raw&&JSON.parse(raw).hero;if(names[id])n.textContent=names[id];}catch(e){}
+   try{var raw=localStorage.getItem('shanhai:trail:6');var id=raw&&JSON.parse(raw).hero;if(names[id]&&n.textContent!==names[id])n.textContent=names[id];}catch(e){}
  }
  new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden']});
  sync();
